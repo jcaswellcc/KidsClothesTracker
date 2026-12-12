@@ -1,7 +1,20 @@
-KIDS CLOSET - build 002
+KIDS CLOSET - build 003
 =======================
 
-WHAT'S NEW IN BUILD 002
+WHAT'S NEW IN BUILD 003
+  - Stash can be grouped by Kid (default), Size or Place. Under each kid you
+    see what's set aside for them, plus unclaimed stash they're likely to fit
+    next.
+  - Wardrobe map (kid > Ahead): a grid of categories against Now and the next
+    three sizes. Each cell counts what's in use, set aside, or in unclaimed
+    stash against your target. Red = nothing yet, orange = partly, blue = the
+    gap is already on the shopping list, green = covered. Tap a cell to see the
+    items, claim stash, or add a need.
+  - "Holes to fill" under the map lists what's missing for each upcoming size,
+    with one tap to add them to needs as later.
+  - The old size list is still there under Ahead > List by size.
+
+BUILD 002
   - The page behind a pop-up no longer scrolls while the pop-up is open.
   - Optional photo on any clothing item: Take photo (camera) or Gallery.
     A small thumbnail shows in every list; tap it in the item to see it full

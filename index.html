@@ -6,7 +6,7 @@
 <title>Kids Closet</title>
 <meta name="claude:search" content="An offline phone app for tracking children's clothing. Add kids with ages and sizes, count what each has against targets, keep a shopping list, and stash hand-me-downs for sizes ahead with estimated dates. Green and cream mobile layout with bottom tabs, like a wardrobe inventory or closet tracker.">
 <meta name="theme-color" content="#2f6f5e">
-<meta name="description" content="Offline tracker for kids' clothing: what you have, what you need, and what's stashed for later. Build 002.">
+<meta name="description" content="Offline tracker for kids' clothing: what you have, what you need, and what's stashed for later. Build 003.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -92,6 +92,22 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 .th{float:left;width:46px;height:46px;border-radius:8px;object-fit:cover;margin:0 10px 0 0;background:var(--line)}
 .photo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
 .pthumb{width:96px;height:96px;border-radius:12px;object-fit:cover;border:1px solid var(--line);cursor:zoom-in}
+.map{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:4px;align-items:stretch;margin:0 0 6px}
+.map .hd{font-size:12px;color:var(--muted);text-align:center;line-height:1.2;padding:2px 0}
+.map .rn{font-size:13px;line-height:1.2;display:flex;align-items:center;padding-right:2px}
+.mc{border:1px solid var(--line);border-radius:9px;min-height:48px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);font-size:12px;line-height:1.15;position:relative}
+.mc b{font-size:15px}
+.mc small{color:var(--muted);font-size:11px}
+.mc.ok{background:var(--okbg);border-color:transparent}.mc.ok b{color:var(--ok)}
+.mc.hole{background:#f7d9d4;border-color:transparent}.mc.hole b{color:#a3271a}
+.mc.part{background:var(--warnbg);border-color:transparent}.mc.part b{color:var(--warn)}
+.mc.listed{background:var(--acc2);border-color:transparent}.mc.listed b{color:var(--acc)}
+.mc.na{opacity:.4}
+.mc i{position:absolute;top:3px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+@media (prefers-color-scheme:dark){.mc.hole{background:#4a211c}.mc.hole b{color:#ff9d8f}}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend em{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--muted)}
 #viewer{position:fixed;inset:0;z-index:40;background:#000;display:flex;align-items:center;justify-content:center}
 #viewer[hidden]{display:none}
 #viewer img{max-width:100%;max-height:100%;object-fit:contain}
@@ -109,7 +125,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 </style>
 </head>
 <body>
-<header><button id="back" data-act="back" hidden aria-label="Back">‹</button><h1 id="title">Kids Closet</h1><span class="b">build 002</span></header>
+<header><button id="back" data-act="back" hidden aria-label="Back">‹</button><h1 id="title">Kids Closet</h1><span class="b">build 003</span></header>
 <main id="main"><p class="muted">Loading…</p></main>
 <nav id="nav">
   <button data-act="tab" data-tab="kids"><span class="i">👕</span>Kids</button>
@@ -126,7 +142,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 <datalist id="dl-top"></datalist><datalist id="dl-shoe"></datalist><datalist id="dl-loc"></datalist>
 <script>
 'use strict';
-const BUILD='002';
+const BUILD='003';
 const APP='kids-closet';
 
 /* ---------- reference data ---------- */
@@ -163,7 +179,7 @@ const YR=365.25*864e5;
 
 /* ---------- state + storage ---------- */
 let S=null, undoSnap=null, saveT=null, storeKind='memory';
-const V={tab:'kids',kid:null,ktab:'now',shopAll:false,q:'',loc:''};
+const V={tab:'kids',kid:null,ktab:'now',shopAll:false,q:'',loc:'',stashBy:'kid',aheadMode:'map'};
 function blank(){return {app:APP,schema:1,build:BUILD,kids:[],items:[],targets:{},customCats:[],settings:{lastBackup:null,created:new Date().toISOString()}}}
 const DB={db:null,
  open(){return new Promise(res=>{try{const r=indexedDB.open('kidscloset',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos')};r.onsuccess=()=>{this.db=r.result;res(true)};r.onerror=()=>res(false);r.onblocked=()=>res(false)}catch(e){res(false)}})},
@@ -350,6 +366,60 @@ function vNeeds(k){
  return h;
 }
 function vAhead(k){
+ const sw='<div class="chips"><button class="chip '+(V.aheadMode==='map'?'on':'')+'" data-act="aheadMode" data-v="map">Wardrobe map</button><button class="chip '+(V.aheadMode==='list'?'on':'')+'" data-act="aheadMode" data-v="list">List by size</button></div>';
+ return sw+(V.aheadMode==='map'?vMap(k):vAheadList(k));
+}
+function shortWhen(r){if(!r)return '';if(r.now)return 'now';if(!r.date)return '';return calSeason(r.date).slice(0,3)+" '"+String(r.date.getFullYear()).slice(2)}
+function atIdx(c,i){return x=>{const p=sizePos(c.sz,x.size);return p!=null&&Math.floor(p)===i}}
+function cover(k,c,col){
+ const p0=sizePos(c.sz,kidSize(k,c.sz));if(p0==null)return null;
+ const i=Math.floor(p0)+col,L=sizeList(c.sz);if(i>=L.length)return null;
+ const size=L[i][0],t=target(c),mineOf=x=>x.kidId===k.id&&x.cat===c.id;
+ let mine,stash=0,listed,ids=[];
+ if(col===0){mine=haveCount(k,c);listed=qtyOf(S.items.filter(x=>mineOf(x)&&x.status==='need'&&isNow(x)))}
+ else{const at=atIdx(c,i);
+  mine=qtyOf(S.items.filter(x=>mineOf(x)&&x.status==='stored'&&at(x)));
+  const st=S.items.filter(x=>!x.kidId&&x.cat===c.id&&x.status==='stored'&&fitsSex(x,k)&&at(x));stash=qtyOf(st);ids=st.map(x=>x.id);
+  listed=qtyOf(S.items.filter(x=>mineOf(x)&&x.status==='need'&&at(x)))}
+ const got=mine+stash;
+ const st=!t?'na':got>=t?'ok':got+listed>=t?'listed':got>0?'part':'hole';
+ return {i,size,t,mine,stash,listed,got,st,miss:Math.max(0,t-got-listed),stashIds:ids};
+}
+function vMap(k){
+ let h='<p class="muted">Each row is a category, each column a size: now and the next three. Numbers are what you have or have stashed against how many you want, so red and orange cells are the holes to fill.</p>';
+ h+='<div class="legend"><span><em style="background:var(--okbg)"></em>covered</span><span><em style="background:var(--acc2)"></em>gap is on the list</span><span><em style="background:var(--warnbg)"></em>partly</span><span><em style="background:#f7d9d4"></em>nothing yet</span><span><em style="background:var(--acc);border-radius:50%;width:8px;height:8px"></em>uses unclaimed stash</span></div>';
+ const secs=[{l:'Clothing',sz:'top',f:c=>c.sz==='top'||c.sz==='bottom'},{l:'Footwear',sz:'shoe',f:c=>c.sz==='shoe'}];
+ for(const sec of secs){
+  const rows=cats().filter(c=>sec.f(c)&&target(c)>0);
+  h+='<h3>'+sec.l+'</h3>';
+  const p0=sizePos(sec.sz,kidSize(k,sec.sz));
+  if(p0==null){h+='<p class="muted">Set '+esc(k.name)+'\'s '+(sec.sz==='shoe'?'shoe':'top')+' size to see this. <button class="link" data-act="editKid">Set size</button></p>';continue}
+  const L=sizeList(sec.sz);
+  h+='<div class="map"><div></div>'+[0,1,2,3].map(col=>{const i=Math.floor(p0)+col;if(i>=L.length)return '<div class="hd"></div>';const r=col?predict(k,sec.sz,L[i][0]):{now:true};return '<div class="hd"><b>'+(col?(col===1?'Next':'+'+col):'Now')+'</b><br>'+esc(L[i][0])+'<br>'+shortWhen(r)+'</div>'}).join('');
+  for(const c of rows){
+   h+='<div class="rn">'+esc(c.name)+'</div>';
+   for(let col=0;col<4;col++){const cv=cover(k,c,col);
+    if(!cv){h+='<div class="mc na"><small>'+(kidSize(k,c.sz)?'–':'set size')+'</small></div>';continue}
+    h+='<button class="mc '+cv.st+'" data-act="mapCell" data-cat="'+c.id+'" data-col="'+col+'">'+(cv.stash?'<i></i>':'')+'<small>'+esc(cv.size)+'</small><b>'+cv.got+'</b><small>of '+cv.t+(cv.listed?' · '+cv.listed+' listed':'')+'</small></button>'}
+  }
+  h+='</div>';
+ }
+ // holes summary
+ let any=false,hh='';
+ for(let col=1;col<4;col++){
+  const list=[];for(const c of cats().filter(c=>c.sz!=='free'&&target(c)>0)){const cv=cover(k,c,col);if(cv&&cv.miss>0)list.push({c,cv})}
+  if(!list.length)continue;any=true;
+  const tp=sizePos('top',kidSize(k,'top'));const topSize=tp!=null&&CLOTH[Math.floor(tp)+col]?CLOTH[Math.floor(tp)+col][0]:null;
+  const r=topSize?predict(k,'top',topSize):null;
+  hh+='<div class="card"><b>'+(col===1?'Next size':col===2?'Two sizes up':'Three sizes up')+'</b> <span class="muted">'+(r?whenLabel(r):'')+'</span><p class="muted" style="margin:4px 0">'+list.map(x=>esc(x.c.name)+' ('+esc(x.cv.size)+') ×'+x.cv.miss).join(' · ')+'</p><div class="btnrow"><button class="btn sm" data-act="addHoles" data-col="'+col+'">Add these to needs as “later”</button></div></div>';
+ }
+ h+='<h3>Holes to fill</h3>'+(any?hh:'<p class="muted">No holes in the next three sizes. Nice.</p>');
+ const nowMiss=cats().filter(c=>c.sz!=='free'&&target(c)>0).map(c=>cover(k,c,0)).filter(cv=>cv&&cv.miss>0).length;
+ if(nowMiss)h+='<p class="muted">The Now column has '+nowMiss+' short categories. Use the Needs tab to add those to the list.</p>';
+ h+='<p class="muted">Socks, hats and other no-size items aren\'t on the map. Change how many you want of each under Backup.</p>';
+ return h;
+}
+function vAheadList(k){
  let h='<p class="muted">Sizes coming up for '+esc(k.name)+', with a rough guess at when. Stash items here as you find hand-me-downs or clearance deals.'+(k.birth?'':' Add a birthday to see dates.')+'</p>';
  const groups=[{label:'Clothing',sz:'top',szs:['top','bottom']},{label:'Footwear',sz:'shoe',szs:['shoe']}];
  const shown=new Set();
@@ -404,6 +474,7 @@ function vStash(){
  const locs=[...new Set(all.map(i=>i.location).filter(Boolean))].sort();
  let h='<input class="inp search" type="search" placeholder="Search stash (coat, size 8, bin 3…)" value="'+esc(V.q)+'" data-input="q">';
  if(locs.length)h+='<div class="chips"><button class="chip '+(V.loc?'':'on')+'" data-act="loc" data-v="">All places</button>'+locs.map(l=>'<button class="chip '+(V.loc===l?'on':'')+'" data-act="loc" data-v="'+esc(l)+'">📦 '+esc(l)+'</button>').join('')+'</div>';
+ h+='<div class="chips"><span class="muted" style="align-self:center">Group by</span>'+[['kid','Kid'],['size','Size'],['place','Place']].map(x=>'<button class="chip '+(V.stashBy===x[0]?'on':'')+'" data-act="stashBy" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
  h+='<div class="btnrow"><button class="btn" data-act="newItem" data-status="stored" data-nokid="1">+ Add to stash</button></div><div id="stashList">'+stashList(all)+'</div>';
  return h;
 }
@@ -411,13 +482,23 @@ function stashList(all){
  const q=norm(V.q);
  const list=all.filter(i=>(!V.loc||i.location===V.loc)&&(!q||norm([cat(i.cat).name,i.desc,i.size,i.location,(kidById(i.kidId)||{}).name,i.notes].join(' ')).includes(q)));
  if(!list.length)return '<div class="empty"><p>'+(all.length?'No matches.':'The stash is for clothes waiting for a kid to grow into them: hand-me-downs, clearance buys, gifts a size up. Give each a bin or closet name so you can find it later.')+'</p></div>';
- const secs=[{l:'Clothing',f:c=>c.sz==='top'||c.sz==='bottom',sz:'top'},{l:'Footwear',f:c=>c.sz==='shoe',sz:'shoe'},{l:'Other',f:c=>c.sz==='free',sz:'free'}];
- let h='';
- for(const s of secs){
-  const its=list.filter(i=>s.f(cat(i.cat))).sort((a,b)=>((sizePos(s.sz,a.size)??99)-(sizePos(s.sz,b.size)??99))||cat(a.cat).name.localeCompare(cat(b.cat).name));
-  if(!its.length)continue;
-  h+='<h3>'+s.l+' · '+qtyOf(its)+'</h3><div class="card">'+its.map(it=>{const k=kidById(it.kidId);let who;if(k){const r=predict(k,cat(it.cat).sz,it.size);who='For '+esc(k.name)+(r?' · '+whenLabel(r):'')}else{const n=nextFit(it);who=n?'Unassigned · next fit: '+esc(n.k.name)+(n.label&&n.label!=='any kid'?', '+n.label:''):'Unassigned · no kid fits this yet'}return '<div class="line"><button class="lbody" data-act="editItem" data-id="'+it.id+'">'+th(it)+'<b>'+itemTitle(it)+'</b><span class="muted">'+itemMeta(it)+'</span><span class="muted">'+who+'</span></button></div>'}).join('')+'</div>';
+ const bySize=(a,b)=>{const ca=cat(a.cat),cb=cat(b.cat),g=x=>x.sz==='shoe'?1:x.sz==='free'?2:0;return (g(ca)-g(cb))||((sizePos(ca.sz,a.size)??99)-(sizePos(cb.sz,b.size)??99))||ca.name.localeCompare(cb.name)};
+ const line=(it,mode)=>{const k=kidById(it.kidId);let who;if(k){const r=predict(k,cat(it.cat).sz,it.size);who=(mode==='kid'?'':'For '+esc(k.name)+' · ')+(r?whenLabel(r):'')}else{const n=nextFit(it);who=n?(mode==='kid'?'Unclaimed · likely next fit'+(n.label&&n.label!=='any kid'?', '+n.label:''):'Unassigned · next fit: '+esc(n.k.name)+(n.label&&n.label!=='any kid'?', '+n.label:'')):'Unassigned · no kid fits this yet'}
+  return '<div class="line"><button class="lbody" data-act="editItem" data-id="'+it.id+'">'+th(it)+'<b>'+itemTitle(it)+'</b>'+(mode==='kid'&&!k?' <span class="tag">unclaimed</span>':'')+'<span class="muted">'+itemMeta(it)+'</span><span class="muted">'+who+'</span></button></div>'};
+ const groups=[];
+ if(V.stashBy==='kid'){
+  const left=new Set(list);
+  for(const k of kidsSorted()){const its=list.filter(i=>i.kidId===k.id);const un=list.filter(i=>!kidById(i.kidId)&&left.has(i)&&(n=>n&&n.k===k)(nextFit(i)));its.forEach(i=>left.delete(i));un.forEach(i=>left.delete(i));groups.push({l:esc(k.name),its:its.sort(bySize).concat(un.sort(bySize)),extra:un.length?' <span style="text-transform:none">· '+qtyOf(un)+' unclaimed</span>':''})}
+  groups.push({l:'No kid fits yet',its:[...left].sort(bySize)});
+ }else if(V.stashBy==='place'){
+  const locs=[...new Set(list.map(i=>i.location||''))].sort((a,b)=>!a?1:!b?-1:a.localeCompare(b));
+  for(const l of locs)groups.push({l:l?'📦 '+esc(l):'No place set',its:list.filter(i=>(i.location||'')===l).sort(bySize)});
+ }else{
+  const secs=[{l:'Clothing',f:c=>c.sz==='top'||c.sz==='bottom'},{l:'Footwear',f:c=>c.sz==='shoe'},{l:'Other',f:c=>c.sz==='free'}];
+  for(const s2 of secs)groups.push({l:s2.l,its:list.filter(i=>s2.f(cat(i.cat))).sort(bySize)});
  }
+ let h='';
+ for(const g of groups){if(!g.its.length)continue;h+='<h3>'+g.l+' · '+qtyOf(g.its)+(g.extra||'')+'</h3><div class="card">'+g.its.map(it=>line(it,V.stashBy)).join('')+'</div>'}
  return h;
 }
 function vBackup(){
@@ -514,7 +595,17 @@ const ACT={
  bought(d){const it=S.items.find(i=>i.id===d.id);snap();const k=kidById(it.kidId);const now=k&&isNow(it)&&(sizePos(cat(it.cat).sz,it.size)===sizePos(cat(it.cat).sz,kidSize(k,cat(it.cat).sz))||cat(it.cat).sz==='free'||!it.size);it.status=now?'have':'stored';it.bought=new Date().toISOString();commit(now?'Bought — counted as in use':'Bought — saved for later',true)},
  addShort(d){const k=curKid(),c=cat(d.cat);const listed=qtyOf(S.items.filter(i=>i.kidId===k.id&&i.cat===c.id&&i.status==='need'&&isNow(i)));const q=target(c)-haveCount(k,c)-listed;if(q>0)addItem({kidId:k.id,cat:c.id,size:kidSize(k,c.sz),qty:q,status:'need'});commit('Added to '+k.name+'\'s list')},
  addAllShort(){const k=curKid();snap();let n=0;for(const c of shortCats(k)){const listed=qtyOf(S.items.filter(i=>i.kidId===k.id&&i.cat===c.id&&i.status==='need'&&isNow(i)));const q=target(c)-haveCount(k,c)-listed;if(q>0){addItem({kidId:k.id,cat:c.id,size:kidSize(k,c.sz),qty:q,status:'need'});n++}}commit(n?'Added '+n+' categories to the list':'Already on the list',!!n)},
- claim(d){const it=S.items.find(i=>i.id===d.id);it.kidId=V.kid;commit('Set aside for '+curKid().name)},
+ aheadMode(d){V.aheadMode=d.v;render()},
+ stashBy(d){V.stashBy=d.v;render()},
+ mapCell(d){const k=curKid(),c=cat(d.cat),col=+d.col,cv=cover(k,c,col);if(!cv)return;
+  const at=atIdx(c,cv.i);const its=S.items.filter(x=>x.cat===c.id&&(col===0?(x.kidId===k.id&&(x.status==='have'||(x.status==='need'&&isNow(x)))):(at(x)&&((x.kidId===k.id&&(x.status==='stored'||x.status==='need'))||(!x.kidId&&x.status==='stored'&&fitsSex(x,k))))));
+  const r=col?predict(k,c.sz,cv.size):null;
+  let h='<h2>'+esc(c.name)+' · size '+esc(cv.size)+'</h2><p class="muted">'+esc(k.name)+' · '+(col?whenLabel(r):'in use now')+' · have '+cv.got+' of '+cv.t+(cv.listed?', '+cv.listed+' on the list':'')+'</p>';
+  h+=its.length?'<div class="card">'+its.map(it=>'<div class="line"><button class="lbody" data-act="editItem" data-id="'+it.id+'">'+th(it)+'<b>'+itemTitle(it)+'</b> <span class="tag">'+(it.status==='need'?'need':!it.kidId?'unclaimed stash':it.status==='have'?'in use':'for later')+'</span><span class="muted">'+itemMeta(it)+'</span></button>'+(!it.kidId?'<button class="btn sm" data-act="claim" data-id="'+it.id+'">Claim</button>':'')+'</div>').join('')+'</div>':'<p class="muted">Nothing yet.</p>';
+  h+='<div class="btnrow"><button class="btn sm" data-act="newItem" data-status="'+(col?'stored':'have')+'" data-cat="'+c.id+'" data-size="'+esc(cv.size)+'">+ '+(col?'Have for later':'Have')+'</button><button class="btn sm" data-act="newItem" data-status="need" data-cat="'+c.id+'" data-size="'+esc(cv.size)+'">+ Need'+(cv.miss>1?' ('+cv.miss+')':'')+'</button></div><div class="btnrow"><button class="btn w" data-act="close">Done</button></div>';
+  openModal(h)},
+ addHoles(d){const k=curKid(),col=+d.col;snap();let n=0;for(const c of cats().filter(c=>c.sz!=='free'&&target(c)>0)){const cv=cover(k,c,col);if(cv&&cv.miss>0){addItem({kidId:k.id,cat:c.id,size:cv.size,qty:cv.miss,status:'need'});n++}}commit('Added '+n+' items to '+k.name+'\'s list as later',true)},
+ claim(d){const it=S.items.find(i=>i.id===d.id);it.kidId=V.kid;closeModal();commit('Set aside for '+curKid().name)},
  passOn(d){
   const k=curKid();const ids=d.id==='ALL'?S.items.filter(i=>i.kidId===k.id&&i.status==='outgrown').map(i=>i.id):[d.id];
   const first=S.items.find(i=>i.id===ids[0]);
