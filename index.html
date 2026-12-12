@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kids Closet</title>
+<meta name="claude:search" content="An offline phone app for tracking children's clothing. Add kids with ages and sizes, count what each has against targets, keep a shopping list, and stash hand-me-downs for sizes ahead with estimated dates. Green and cream mobile layout with bottom tabs, like a wardrobe inventory or closet tracker.">
+<meta name="theme-color" content="#2f6f5e">
+<meta name="description" content="Offline tracker for kids' clothing: what you have, what you need, and what's stashed for later. Build 001.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f5f3ee;--card:#fff;--ink:#1c2420;--muted:#65706a;--line:#e1dcd2;--acc:#2f6f5e;--acc-ink:#fff;--acc2:#e6f0eb;--warn:#a84f17;--warnbg:#fbece1;--ok:#2d7a47;--okbg:#e5f3e9;--dim:.55}
+@media (prefers-color-scheme:dark){:root{--bg:#141917;--card:#1e2522;--ink:#e8ece9;--muted:#9aa59f;--line:#313a36;--acc:#5fb39a;--acc-ink:#0d1412;--acc2:#22322c;--warn:#f0a06b;--warnbg:#3a2a1f;--ok:#7fd29b;--okbg:#1f3326}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--acc);color:var(--acc-ink)}
+header h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .b{font-size:12px;opacity:.8}
+#back{background:none;border:0;color:inherit;font-size:28px;line-height:1;padding:0 8px 0 0;min-height:40px}
+main{padding:12px;max-width:720px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;padding:8px 2px 10px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px}
+nav button .i{font-size:21px;line-height:1}
+nav button.on{color:var(--acc);font-weight:600}
+nav .n{background:var(--warn);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;margin-left:2px}
+h2{font-size:18px;margin:18px 0 8px}
+h3{font-size:15px;margin:18px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.muted{color:var(--muted);font-size:14px}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.kidcard{display:flex;gap:12px;align-items:flex-start}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;margin-top:5px}
+.grow{flex:1;min-width:0}
+.badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.badge{font-size:12px;border-radius:10px;padding:2px 8px;white-space:nowrap;background:var(--acc2);color:var(--acc)}
+.badge.warn{background:var(--warnbg);color:var(--warn)}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.w{width:100%}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn.danger{color:#c0392b;border-color:#e6b3ad}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.btnrow .btn{flex:1}
+.link{background:none;border:0;color:var(--acc);font-weight:600;padding:0;text-decoration:underline}
+.subtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin:10px 0;position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:4}
+.subtabs button{border:0;background:none;border-radius:9px;min-height:38px;font-size:14px;color:var(--muted)}
+.subtabs button.on{background:var(--acc2);color:var(--acc);font-weight:700}
+.crow{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;margin:0 0 6px}
+.crow.off{opacity:var(--dim)}
+.crow.short{border-left:4px solid var(--warn)}
+.crow.full{border-left:4px solid var(--ok)}
+.cname{flex:1;min-width:0;text-align:left;background:none;border:0;padding:4px 0;display:flex;flex-direction:column}
+.cname small{color:var(--muted);font-size:12px}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper button{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:22px;line-height:1}
+.cnt{min-width:46px;text-align:center;font-size:14px;color:var(--muted)}
+.cnt b{font-size:18px;color:var(--ink)}
+.line{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.line:first-child{border-top:0}
+.lbody{flex:1;min-width:0;text-align:left;background:none;border:0;padding:2px 0}
+.lbody .muted{display:block}
+.chk{width:40px;height:40px;border-radius:50%;border:2px solid var(--acc);background:none;color:var(--acc);font-size:18px;flex:none}
+.sizecard h4{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sizecard h4 span{font-size:13px;font-weight:500;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 12px;font-size:14px;min-height:34px}
+.chip.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.banner{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 12px;margin:0 0 10px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px}
+.empty{text-align:center;padding:24px 12px}
+.empty p{color:var(--muted)}
+label.f{display:block;margin:10px 0 0;font-size:14px;font-weight:600}
+label.f small{font-weight:400;color:var(--muted)}
+.inp{display:block;width:100%;margin-top:4px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea.inp{min-height:70px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.colors{display:flex;gap:10px;margin-top:6px}
+.colors label{position:relative}
+.colors input{position:absolute;opacity:0}
+.colors span{display:block;width:34px;height:34px;border-radius:50%;border:3px solid transparent}
+.colors input:checked+span{border-color:var(--ink)}
+#modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#modal[hidden]{display:none}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet h2{margin-top:0}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:30;max-width:560px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}
+#toast[hidden]{display:none}
+#toast button{background:none;border:0;color:var(--acc2);font-weight:700;text-transform:uppercase;font-size:14px}
+.tgrid{display:grid;grid-template-columns:1fr 72px;gap:6px 10px;align-items:center}
+.tgrid input{min-height:40px;margin:0}
+.search{margin-bottom:8px}
+.sum{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px}
+.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:0 6px;margin-left:4px}
+</style>
+</head>
+<body>
+<header><button id="back" data-act="back" hidden aria-label="Back">‹</button><h1 id="title">Kids Closet</h1><span class="b">build 001</span></header>
+<main id="main"><p class="muted">Loading…</p></main>
+<nav id="nav">
+  <button data-act="tab" data-tab="kids"><span class="i">👕</span>Kids</button>
+  <button data-act="tab" data-tab="shop"><span class="i">🛒</span><span>Shopping<span id="shopN"></span></span></button>
+  <button data-act="tab" data-tab="stash"><span class="i">📦</span>Stash</button>
+  <button data-act="tab" data-tab="backup"><span class="i">💾</span>Backup</button>
+</nav>
+<div id="modal" hidden></div>
+<div id="toast" hidden><span id="toastMsg"></span><button id="toastUndo" data-act="undo">Undo</button></div>
+<input type="file" id="restoreFile" accept=".json,application/json" hidden>
+<datalist id="dl-top"></datalist><datalist id="dl-shoe"></datalist><datalist id="dl-loc"></datalist>
+<script>
+'use strict';
+const BUILD='001';
+const APP='kids-closet';
+
+/* ---------- reference data ---------- */
+const CATS=[
+ {id:'tops',name:'Shirts & tops',grp:'Tops',sz:'top',season:'all',t:7},
+ {id:'sweaters',name:'Sweaters & hoodies',grp:'Tops',sz:'top',season:'all',t:3},
+ {id:'dress',name:'Dress clothes',grp:'Tops',sz:'top',season:'all',t:1},
+ {id:'pants',name:'Pants & leggings',grp:'Bottoms',sz:'bottom',season:'all',t:5},
+ {id:'shorts',name:'Shorts',grp:'Bottoms',sz:'bottom',season:'summer',t:4},
+ {id:'pjs',name:'Pajamas',grp:'Sleep & under',sz:'top',season:'all',t:4},
+ {id:'under',name:'Underwear',grp:'Sleep & under',sz:'bottom',season:'all',t:8},
+ {id:'socks',name:'Socks',grp:'Sleep & under',sz:'free',season:'all',t:8},
+ {id:'swim',name:'Swimwear',grp:'Sleep & under',sz:'top',season:'summer',t:1},
+ {id:'jacket',name:'Spring/fall jacket',grp:'Outerwear',sz:'top',season:'springfall',t:1},
+ {id:'rain',name:'Rain coat',grp:'Outerwear',sz:'top',season:'springfall',t:1},
+ {id:'coat',name:'Winter coat',grp:'Outerwear',sz:'top',season:'winter',t:1},
+ {id:'snowpants',name:'Snow pants',grp:'Outerwear',sz:'bottom',season:'winter',t:1},
+ {id:'hats',name:'Hats, mitts & neck warmers',grp:'Outerwear',sz:'free',season:'winter',t:3},
+ {id:'shoes',name:'Running shoes',grp:'Footwear',sz:'shoe',season:'all',t:1},
+ {id:'indoor',name:'Indoor / school shoes',grp:'Footwear',sz:'shoe',season:'all',t:1},
+ {id:'boots',name:'Winter boots',grp:'Footwear',sz:'shoe',season:'winter',t:1},
+ {id:'rainboots',name:'Rain boots',grp:'Footwear',sz:'shoe',season:'springfall',t:1},
+ {id:'sandals',name:'Sandals',grp:'Footwear',sz:'shoe',season:'summer',t:1}
+];
+const GROUPS=['Tops','Bottoms','Sleep & under','Outerwear','Footwear','Other'];
+// [size, typical age in years] - rough North American averages, used only to estimate timing
+const CLOTH=[['0-3M',.12],['3-6M',.37],['6-12M',.75],['12-18M',1.25],['18-24M',1.75],['2T',2],['3T',3],['4T',4],['5',5],['6',6],['6X',6.5],['7',7],['8',8],['10',9.5],['12',11],['14',12.5],['16',14],['18',15.5],['Adult XS',16],['Adult S',17],['Adult M',18],['Adult L',19],['Adult XL',20]];
+const SHOE=[['2C',.4],['3C',.6],['4C',.8],['5C',1],['6C',1.4],['7C',1.9],['8C',2.4],['9C',3],['10C',3.6],['11C',4.3],['12C',5],['13C',5.7],['1Y',6.4],['2Y',7.2],['3Y',8],['4Y',9],['5Y',10],['6Y',11],['7Y',12],['Adult 8',13.5],['Adult 9',14.5],['Adult 10',15.5],['Adult 11',16.5],['Adult 12',17.5]];
+const SEASON={all:'All year',winter:'Winter',summer:'Summer',springfall:'Spring/fall'};
+const STATUS={have:'Have (in use)',need:'Need',stored:'For later (stashed)',outgrown:'Outgrown'};
+const COLORS=['#2f6f5e','#c2544a','#3d6fb6','#c08a1e','#8a4fb0','#d06c9a'];
+const SZLABEL={top:'Tops',bottom:'Bottoms',shoe:'Shoes',free:'No size'};
+const YR=365.25*864e5;
+
+/* ---------- state + storage ---------- */
+let S=null, undoSnap=null, saveT=null, storeKind='memory';
+const V={tab:'kids',kid:null,ktab:'now',shopAll:false,q:'',loc:''};
+function blank(){return {app:APP,schema:1,build:BUILD,kids:[],items:[],targets:{},customCats:[],settings:{lastBackup:null,created:new Date().toISOString()}}}
+const DB={db:null,
+ open(){return new Promise(res=>{try{const r=indexedDB.open('kidscloset',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(true)};r.onerror=()=>res(false);r.onblocked=()=>res(false)}catch(e){res(false)}})},
+ get(){return new Promise(res=>{try{const q=this.db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})},
+ put(v){return new Promise(res=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,'state');t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}})}
+};
+async function load(){
+ let d=null;
+ if(await DB.open()){storeKind='idb';d=await DB.get()}
+ if(!d){try{const j=localStorage.getItem('kidscloset');if(j){d=JSON.parse(j);if(storeKind!=='idb')storeKind='ls'}else if(storeKind!=='idb'){localStorage.setItem('kc_t','1');storeKind='ls'}}catch(e){}}
+ S=normalize(d)||blank();
+}
+function save(){clearTimeout(saveT);saveT=setTimeout(flush,250)}
+async function flush(){
+ S.updated=new Date().toISOString();
+ const snap=JSON.parse(JSON.stringify(S));
+ if(storeKind==='idb'){if(await DB.put(snap))return}
+ try{localStorage.setItem('kidscloset',JSON.stringify(snap))}catch(e){}
+}
+function normalize(d){
+ if(!d||typeof d!=='object'||!Array.isArray(d.kids)||!Array.isArray(d.items))return null;
+ const b=blank();
+ return Object.assign(b,d,{settings:Object.assign(b.settings,d.settings||{}),targets:d.targets||{},customCats:d.customCats||[]});
+}
+function snap(){undoSnap=JSON.stringify(S)}
+function commit(msg,undo){save();render();if(msg)toast(msg,undo)}
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const norm=s=>String(s||'').trim().toUpperCase().replace(/\s+/g,' ');
+const money=n=>'$'+(Math.round(n*100)/100).toFixed(2);
+function cats(){return CATS.concat(S.customCats||[])}
+function cat(id){return cats().find(c=>c.id===id)||{id,name:id,grp:'Other',sz:'free',season:'all',t:0}}
+function target(c){const v=S.targets[c.id];return v==null||v===''?c.t:+v}
+function kidById(id){return S.kids.find(k=>k.id===id)}
+function sizeList(sz){return sz==='shoe'?SHOE:CLOTH}
+function kidSize(k,sz){return sz==='free'||!k?'':((k.sizes||{})[sz]||'')}
+function sizePos(sz,s){
+ if(sz==='free'||!s)return null;
+ const L=sizeList(sz),n=norm(s);
+ let i=L.findIndex(x=>norm(x[0])===n); if(i>=0)return i;
+ if(sz!=='shoe'){i=L.findIndex(x=>norm(x[0])===n+'T'||norm(x[0])===n.replace(/T$/,''));if(i>=0)return i}
+ const m=n.match(/^(.*?)(\d+)\.5\s*([A-Z]*)$/);
+ if(m){i=L.findIndex(x=>norm(x[0])===norm(m[1]+m[2]+m[3]));if(i>=0)return i+.5}
+ return null;
+}
+function posAge(sz,p){const L=sizeList(sz),i=Math.floor(p);if(p===i)return L[i][1];return L[i+1]?(L[i][1]+L[i+1][1])/2:L[i][1]+.5}
+function ageYears(k){if(!k||!k.birth)return null;const b=new Date(k.birth+'T12:00:00');return (Date.now()-b)/YR}
+function ageLabel(k){const a=ageYears(k);if(a==null)return 'age not set';if(a<2)return Math.max(0,Math.floor(a*12))+' months';const y=Math.floor(a),h=a-y>=.5;return y+(h?'½':'')+' yrs'}
+function sexLabel(k){return k.sex==='boy'?'Boy':k.sex==='girl'?'Girl':''}
+function calSeason(d){const m=d.getMonth();return m===11||m<2?'Winter':m<5?'Spring':m<8?'Summer':'Fall'}
+function needSeason(d){const m=d.getMonth();return (m>=10||m<=2)?'winter':(m>=5&&m<=7)?'summer':'springfall'}
+function activeSeasons(){const n=new Date();return new Set(['all',needSeason(n),needSeason(new Date(Date.now()+42*864e5))])}
+function predict(k,sz,size){
+ const p1=sizePos(sz,size),p0=sizePos(sz,kidSize(k,sz)),now=ageYears(k);
+ if(p1==null||p0==null)return null;
+ if(p1<=p0)return {now:true,past:p1<p0};
+ if(now==null)return {later:true};
+ let a=posAge(sz,p1)-(posAge(sz,p0)-now); if(a<=now)a=now+.2;
+ const d=new Date(new Date(k.birth+'T12:00:00').getTime()+a*YR);
+ return {age:a,date:d};
+}
+function whenLabel(r){if(!r)return '';if(r.now)return r.past?'too small now':'fits now';if(r.later)return 'later';return '≈ '+calSeason(r.date)+' '+r.date.getFullYear()+' (age '+Math.floor(r.age)+(r.age%1>=.5?'½':'')+')'}
+function fitsSex(it,k){return !it.fit||it.fit==='any'||!k.sex||it.fit===k.sex}
+function haveCount(k,c){return S.items.filter(i=>i.kidId===k.id&&i.cat===c.id&&i.status==='have').reduce((a,i)=>a+(+i.qty||1),0)}
+function qtyOf(list){return list.reduce((a,i)=>a+(+i.qty||1),0)}
+function shortCats(k){const act=activeSeasons();return cats().filter(c=>act.has(c.season)&&target(c)>0&&haveCount(k,c)<target(c))}
+function kidsSorted(){return S.kids.slice().sort((a,b)=>(a.birth||'9')<(b.birth||'9')?-1:1)}
+function nextFit(it){
+ const c=cat(it.cat);let best=null;
+ for(const k of S.kids){
+  if(!fitsSex(it,k))continue;
+  if(c.sz==='free'){return {k,label:'any kid'}}
+  const r=predict(k,c.sz,it.size); if(!r||r.past)continue;
+  const t=r.now?0:r.date?r.date.getTime():9e15;
+  if(!best||t<best.t)best={k,r,t};
+ }
+ return best?{k:best.k,label:whenLabel(best.r)}:null;
+}
+function isNow(it){
+ const k=kidById(it.kidId),c=cat(it.cat);
+ if(!k||c.sz==='free'||!it.size)return true;
+ const a=sizePos(c.sz,it.size),b=sizePos(c.sz,kidSize(k,c.sz));
+ if(a==null||b==null)return norm(it.size)===norm(kidSize(k,c.sz));
+ return a<=b;
+}
+function itemTitle(it){const c=cat(it.cat);return esc(c.name)+(it.desc?' — '+esc(it.desc):'')}
+function itemMeta(it){const p=[];if(it.size)p.push('size '+esc(it.size));if((+it.qty||1)>1)p.push('×'+it.qty);if(it.cost)p.push(money(+it.cost)+' CAD'+((+it.qty||1)>1?' ea':''));if(it.location)p.push('📦 '+esc(it.location));return p.join(' · ')}
+
+/* ---------- rendering ---------- */
+function render(){
+ if(!S)return;
+ const k=V.kid&&kidById(V.kid); if(V.kid&&!k)V.kid=null;
+ $('#back').hidden=!V.kid;
+ $('#title').textContent=V.kid?k.name:{kids:'Kids Closet',shop:'Shopping list',stash:'Stash for later',backup:'Backup & settings'}[V.tab];
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===V.tab));
+ const nNeed=qtyOf(S.items.filter(i=>i.status==='need'&&isNow(i)));
+ $('#shopN').innerHTML=nNeed?'<span class="n">'+nNeed+'</span>':'';
+ let h='';
+ if(V.kid)h=vKid(k);else h={kids:vKids,shop:vShop,stash:vStash,backup:vBackup}[V.tab]();
+ $('#main').innerHTML=h;
+ fillLists();
+}
+function fillLists(){
+ $('#dl-top').innerHTML=CLOTH.map(x=>'<option value="'+esc(x[0])+'">').join('');
+ $('#dl-shoe').innerHTML=SHOE.map(x=>'<option value="'+esc(x[0])+'">').join('');
+ const locs=[...new Set(S.items.map(i=>i.location).filter(Boolean))].sort();
+ $('#dl-loc').innerHTML=locs.map(l=>'<option value="'+esc(l)+'">').join('');
+}
+function backupBanner(){
+ if(!S.items.length&&!S.kids.length)return '';
+ const lb=S.settings.lastBackup;const days=lb?(Date.now()-new Date(lb))/864e5:null;
+ if(days!=null&&days<14)return '';
+ return '<div class="banner"><span>'+(lb?'Last backup was '+Math.floor(days)+' days ago.':'No backup yet. Your list lives only on this phone.')+'</span><button class="btn sm" data-act="exportJson">Back up</button></div>';
+}
+function vKids(){
+ if(!S.kids.length)return '<div class="empty"><div style="font-size:48px">👕👖👟</div><h2>Track what each kid has and needs</h2><p>Add your kids with their sizes. Then count what they have now, list what they need, and stash outgrown or sale-rack clothes for the years ahead.</p><div class="btnrow"><button class="btn p" data-act="addKid">Add a kid</button></div><div class="btnrow"><button class="btn" data-act="sample">Try it with a sample family</button></div><p class="muted">Everything stays on this device. Nothing is uploaded.</p></div>';
+ let h=backupBanner();
+ for(const k of kidsSorted()){
+  const needs=qtyOf(S.items.filter(i=>i.kidId===k.id&&i.status==='need'));
+  const later=qtyOf(S.items.filter(i=>i.kidId===k.id&&i.status==='stored'));
+  const sh=shortCats(k).length;
+  const sz=['top','bottom','shoe'].map(s=>SZLABEL[s]+' '+(kidSize(k,s)?esc(kidSize(k,s)):'–')).join(' · ');
+  h+='<button class="card kidcard" data-act="openKid" data-id="'+k.id+'"><span class="dot" style="background:'+esc(k.color||COLORS[0])+'"></span><div class="grow"><b style="font-size:17px">'+esc(k.name)+'</b><div class="muted">'+ageLabel(k)+(sexLabel(k)?' · '+sexLabel(k):'')+'</div><div class="muted">'+sz+'</div></div><div class="badges">'+(sh?'<span class="badge warn">'+sh+' short</span>':'<span class="badge ok">all set</span>')+(needs?'<span class="badge warn">'+needs+' to buy</span>':'')+(later?'<span class="badge">'+later+' for later</span>':'')+'</div></button>';
+ }
+ h+='<div class="btnrow"><button class="btn" data-act="addKid">+ Add a kid</button></div>';
+ const un=qtyOf(S.items.filter(i=>i.status==='stored'&&!i.kidId));
+ if(un)h+='<p class="muted">'+un+' stashed items are not assigned to a kid yet. See the Stash tab.</p>';
+ return h;
+}
+function vKid(k){
+ const sizes=['top','bottom','shoe'].map(s=>'<button class="chip" data-act="editKid">'+SZLABEL[s]+': <b>'+(kidSize(k,s)?esc(kidSize(k,s)):'set')+'</b></button>').join('');
+ let h='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>'+esc(k.name)+'</b> <span class="muted">'+ageLabel(k)+(sexLabel(k)?' · '+sexLabel(k):'')+'</span></div><button class="btn sm" data-act="editKid">Edit</button></div><div class="chips">'+sizes+'</div></div>';
+ const nNeed=qtyOf(S.items.filter(i=>i.kidId===k.id&&i.status==='need'));
+ const nOut=qtyOf(S.items.filter(i=>i.kidId===k.id&&i.status==='outgrown'));
+ h+='<div class="subtabs">'+[['now','Now'],['needs','Needs'+(nNeed?' ('+nNeed+')':'')],['ahead','Ahead'],['out','Outgrown'+(nOut?' ('+nOut+')':'')]].map(t=>'<button data-act="ktab" data-t="'+t[0]+'" class="'+(V.ktab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
+ h+={now:vNow,needs:vNeeds,ahead:vAhead,out:vOut}[V.ktab](k);
+ return h;
+}
+function vNow(k){
+ const act=activeSeasons();let h='<p class="muted">What '+esc(k.name)+' has in use right now, against how many you want. Tap + or − to count, or tap a name for details. Out-of-season rows are faded.</p>';
+ for(const g of GROUPS){
+  const cs=cats().filter(c=>c.grp===g); if(!cs.length)continue;
+  h+='<h3>'+esc(g)+'</h3>';
+  for(const c of cs){
+   const n=haveCount(k,c),t=target(c),on=act.has(c.season);
+   const cls=!on?'off':t&&n<t?'short':t&&n>=t?'full':'';
+   const sz=c.sz==='free'?'':(kidSize(k,c.sz)?'size '+esc(kidSize(k,c.sz)):'size not set');
+   h+='<div class="crow '+cls+'"><button class="cname" data-act="catSheet" data-cat="'+c.id+'"><span>'+esc(c.name)+'</span><small>'+[sz,SEASON[c.season]].filter(Boolean).join(' · ')+'</small></button><div class="stepper"><button data-act="dec" data-cat="'+c.id+'" aria-label="One less">−</button><span class="cnt"><b>'+n+'</b>/'+t+'</span><button data-act="inc" data-cat="'+c.id+'" aria-label="One more">+</button></div></div>';
+  }
+ }
+ return h;
+}
+function vNeeds(k){
+ const needs=S.items.filter(i=>i.kidId===k.id&&i.status==='need').sort((a,b)=>(isNow(b)-isNow(a))||cat(a.cat).name.localeCompare(cat(b.cat).name));
+ let h='';
+ if(needs.length){
+  const tot=needs.reduce((a,i)=>a+(+i.cost||0)*(+i.qty||1),0);
+  h+='<div class="card">'+needs.map(it=>'<div class="line"><button class="chk" data-act="bought" data-id="'+it.id+'" aria-label="Bought">✓</button><button class="lbody" data-act="editItem" data-id="'+it.id+'"><b>'+itemTitle(it)+'</b>'+(isNow(it)?'':' <span class="tag">later</span>')+'<span class="muted">'+itemMeta(it)+'</span></button></div>').join('')+'</div>';
+  if(tot)h+='<p class="muted">Estimated total '+money(tot)+' CAD</p>';
+ }else h+='<p class="muted">Nothing on '+esc(k.name)+'\'s list yet.</p>';
+ h+='<div class="btnrow"><button class="btn" data-act="newItem" data-status="need">+ Add a need</button></div>';
+ const sh=shortCats(k);
+ if(sh.length){
+  h+='<h3>Short for this season</h3><div class="card">'+sh.map(c=>{const n=haveCount(k,c),t=target(c);const listed=qtyOf(S.items.filter(i=>i.kidId===k.id&&i.cat===c.id&&i.status==='need'&&isNow(i)));return '<div class="line"><div class="lbody"><b>'+esc(c.name)+'</b><span class="muted">has '+n+' of '+t+(listed?' · '+listed+' already on list':'')+'</span></div>'+(listed>=t-n?'<span class="badge ok">listed</span>':'<button class="btn sm" data-act="addShort" data-cat="'+c.id+'">Add '+(t-n-listed)+'</button>')+'</div>'}).join('')+'</div>';
+  h+='<div class="btnrow"><button class="btn" data-act="addAllShort">Add everything short to the list</button></div>';
+ }
+ return h;
+}
+function vAhead(k){
+ let h='<p class="muted">Sizes coming up for '+esc(k.name)+', with a rough guess at when. Stash items here as you find hand-me-downs or clearance deals.'+(k.birth?'':' Add a birthday to see dates.')+'</p>';
+ const groups=[{label:'Clothing',sz:'top',szs:['top','bottom']},{label:'Footwear',sz:'shoe',szs:['shoe']}];
+ const shown=new Set();
+ for(const g of groups){
+  h+='<h3>'+g.label+'</h3>';
+  const p0=sizePos(g.sz,kidSize(k,g.sz));
+  if(p0==null){h+='<p class="muted">Set '+esc(k.name)+'\'s '+(g.sz==='shoe'?'shoe':'top')+' size first. <button class="link" data-act="editKid">Set size</button></p>';continue}
+  const L=sizeList(g.sz),start=Math.floor(p0)+1;
+  for(let i=start;i<Math.min(L.length,start+4);i++){
+   const size=L[i][0];
+   const mine=[],stash=[],need=[];
+   for(const it of S.items){
+    const c=cat(it.cat);if(!g.szs.includes(c.sz))continue;
+    const ip=sizePos(c.sz,it.size);if(ip==null||Math.floor(ip)!==i)continue;
+    if(it.kidId===k.id&&it.status==='stored'){mine.push(it);shown.add(it.id)}
+    else if(it.kidId===k.id&&it.status==='need'){need.push(it);shown.add(it.id)}
+    else if(!it.kidId&&it.status==='stored'&&fitsSex(it,k))stash.push(it);
+   }
+   const r=predict(k,g.sz,size);
+   h+='<div class="card sizecard"><h4>Size '+esc(size)+'<span>'+whenLabel(r)+'</span></h4>';
+   if(mine.length)h+=mine.map(it=>'<div class="line"><button class="lbody" data-act="editItem" data-id="'+it.id+'"><b>'+itemTitle(it)+'</b><span class="muted">'+itemMeta(it)+'</span></button></div>').join('');
+   if(need.length)h+=need.map(it=>'<div class="line"><button class="lbody" data-act="editItem" data-id="'+it.id+'"><b>'+itemTitle(it)+'</b> <span class="tag">need</span><span class="muted">'+itemMeta(it)+'</span></button></div>').join('');
+   if(stash.length)h+=stash.map(it=>'<div class="line"><button class="lbody" data-act="editItem" data-id="'+it.id+'"><b>'+itemTitle(it)+'</b> <span class="tag">in stash</span><span class="muted">'+itemMeta(it)+'</span></button><button class="btn sm" data-act="claim" data-id="'+it.id+'">Claim</button></div>').join('');
+   if(!mine.length&&!need.length&&!stash.length)h+='<p class="muted" style="margin:6px 0">Nothing set aside yet.</p>';
+   h+='<div class="btnrow"><button class="btn sm" data-act="newItem" data-status="stored" data-size="'+esc(size)+'" data-sz="'+g.sz+'">+ Have for later</button><button class="btn sm" data-act="newItem" data-status="need" data-size="'+esc(size)+'" data-sz="'+g.sz+'">+ Need later</button></div></div>';
+  }
+ }
+ const rest=S.items.filter(i=>i.kidId===k.id&&(i.status==='stored'||(i.status==='need'&&!isNow(i)))&&!shown.has(i.id));
+ if(rest.length)h+='<h3>Further ahead or other sizes</h3><div class="card">'+rest.map(it=>'<div class="line"><button class="lbody" data-act="editItem" data-id="'+it.id+'"><b>'+itemTitle(it)+'</b>'+(it.status==='need'?' <span class="tag">need</span>':'')+'<span class="muted">'+itemMeta(it)+'</span></button></div>').join('')+'</div>';
+ return h;
+}
+function vOut(k){
+ const out=S.items.filter(i=>i.kidId===k.id&&i.status==='outgrown');
+ if(!out.length)return '<p class="muted">Nothing waiting. When you change '+esc(k.name)+'\'s size, the app offers to move the old size here. Then pass items to a younger sibling, stash them, or mark them donated.</p>';
+ return '<div class="card">'+out.map(it=>'<div class="line"><button class="lbody" data-act="editItem" data-id="'+it.id+'"><b>'+itemTitle(it)+'</b><span class="muted">'+itemMeta(it)+'</span></button><button class="btn sm" data-act="passOn" data-id="'+it.id+'">Pass on</button></div>').join('')+'</div><div class="btnrow"><button class="btn p" data-act="passOn" data-id="ALL">Pass all on…</button></div>';
+}
+function vShop(){
+ const all=S.items.filter(i=>i.status==='need');
+ const list=all.filter(i=>V.shopAll||isNow(i));
+ let h='<div class="chips"><button class="chip '+(V.shopAll?'':'on')+'" data-act="shopAll" data-v="0">Needed now ('+qtyOf(all.filter(isNow))+')</button><button class="chip '+(V.shopAll?'on':'')+'" data-act="shopAll" data-v="1">Include later sizes ('+qtyOf(all)+')</button></div>';
+ if(!list.length)return h+'<div class="empty"><p>Nothing to buy. Add needs from a kid\'s Needs tab, or use “Short for this season” there.</p></div>';
+ const tot=list.reduce((a,i)=>a+(+i.cost||0)*(+i.qty||1),0);
+ h+='<div class="sum"><span class="muted">'+qtyOf(list)+' items'+(tot?' · est. '+money(tot)+' CAD':'')+'</span><button class="btn sm" data-act="shareList">Share list</button></div>';
+ const groups=kidsSorted().map(k=>({k,its:list.filter(i=>i.kidId===k.id)})).concat([{k:null,its:list.filter(i=>!kidById(i.kidId))}]);
+ for(const g of groups){if(!g.its.length)continue;
+  h+='<h3>'+(g.k?esc(g.k.name)+' <span style="text-transform:none">· tops '+esc(kidSize(g.k,'top')||'–')+', shoes '+esc(kidSize(g.k,'shoe')||'–')+'</span>':'Not assigned')+'</h3><div class="card">'+g.its.map(it=>'<div class="line"><button class="chk" data-act="bought" data-id="'+it.id+'" aria-label="Bought">✓</button><button class="lbody" data-act="editItem" data-id="'+it.id+'"><b>'+itemTitle(it)+'</b>'+(isNow(it)?'':' <span class="tag">later</span>')+'<span class="muted">'+itemMeta(it)+'</span></button></div>').join('')+'</div>';
+ }
+ return h;
+}
+function vStash(){
+ const all=S.items.filter(i=>i.status==='stored');
+ const locs=[...new Set(all.map(i=>i.location).filter(Boolean))].sort();
+ let h='<input class="inp search" type="search" placeholder="Search stash (coat, size 8, bin 3…)" value="'+esc(V.q)+'" data-input="q">';
+ if(locs.length)h+='<div class="chips"><button class="chip '+(V.loc?'':'on')+'" data-act="loc" data-v="">All places</button>'+locs.map(l=>'<button class="chip '+(V.loc===l?'on':'')+'" data-act="loc" data-v="'+esc(l)+'">📦 '+esc(l)+'</button>').join('')+'</div>';
+ h+='<div class="btnrow"><button class="btn" data-act="newItem" data-status="stored" data-nokid="1">+ Add to stash</button></div><div id="stashList">'+stashList(all)+'</div>';
+ return h;
+}
+function stashList(all){
+ const q=norm(V.q);
+ const list=all.filter(i=>(!V.loc||i.location===V.loc)&&(!q||norm([cat(i.cat).name,i.desc,i.size,i.location,(kidById(i.kidId)||{}).name,i.notes].join(' ')).includes(q)));
+ if(!list.length)return '<div class="empty"><p>'+(all.length?'No matches.':'The stash is for clothes waiting for a kid to grow into them: hand-me-downs, clearance buys, gifts a size up. Give each a bin or closet name so you can find it later.')+'</p></div>';
+ const secs=[{l:'Clothing',f:c=>c.sz==='top'||c.sz==='bottom',sz:'top'},{l:'Footwear',f:c=>c.sz==='shoe',sz:'shoe'},{l:'Other',f:c=>c.sz==='free',sz:'free'}];
+ let h='';
+ for(const s of secs){
+  const its=list.filter(i=>s.f(cat(i.cat))).sort((a,b)=>((sizePos(s.sz,a.size)??99)-(sizePos(s.sz,b.size)??99))||cat(a.cat).name.localeCompare(cat(b.cat).name));
+  if(!its.length)continue;
+  h+='<h3>'+s.l+' · '+qtyOf(its)+'</h3><div class="card">'+its.map(it=>{const k=kidById(it.kidId);let who;if(k){const r=predict(k,cat(it.cat).sz,it.size);who='For '+esc(k.name)+(r?' · '+whenLabel(r):'')}else{const n=nextFit(it);who=n?'Unassigned · next fit: '+esc(n.k.name)+(n.label&&n.label!=='any kid'?', '+n.label:''):'Unassigned · no kid fits this yet'}return '<div class="line"><button class="lbody" data-act="editItem" data-id="'+it.id+'"><b>'+itemTitle(it)+'</b><span class="muted">'+itemMeta(it)+'</span><span class="muted">'+who+'</span></button></div>'}).join('')+'</div>';
+ }
+ return h;
+}
+function vBackup(){
+ const lb=S.settings.lastBackup;
+ let h='<div class="card"><b>Your data lives only on this phone</b><p class="muted">Clearing Chrome\'s site data or losing the phone loses it. Back up now and then, and keep the file somewhere safe (Drive, email to yourself, a computer).</p><p class="muted">Last backup: '+(lb?new Date(lb).toLocaleString():'never')+'<br>'+S.kids.length+' kids · '+S.items.length+' item entries · storage: '+({idb:'IndexedDB',ls:'local storage',memory:'memory only (will not survive closing!)'}[storeKind])+' <span id="persist"></span></p>';
+ h+='<div class="btnrow"><button class="btn p" data-act="exportJson">Export backup (.json)</button></div><div class="btnrow"><button class="btn" data-act="exportCsv">Export spreadsheet (.csv)</button><button class="btn" data-act="restore">Restore backup</button></div></div>';
+ h+='<h2>How many of each you want</h2><p class="muted">These targets drive the “short” counts and suggestions. Set 0 to hide a category from the short list.</p><form class="card" data-form="targets"><div class="tgrid">'+cats().map(c=>'<label for="t_'+c.id+'">'+esc(c.name)+' <span class="muted">'+SEASON[c.season]+'</span></label><input class="inp" id="t_'+c.id+'" name="t_'+c.id+'" type="number" min="0" max="99" inputmode="numeric" value="'+target(c)+'">').join('')+'</div><div class="btnrow"><button class="btn p">Save targets</button></div></form>';
+ h+='<h2>Add your own category</h2><form class="card" data-form="addCat"><label class="f">Name<input class="inp" name="name" required placeholder="e.g. Hockey gear, Leotards"></label><div class="two"><label class="f">Group<select class="inp" name="grp">'+GROUPS.map(g=>'<option>'+g+'</option>').join('')+'</select></label><label class="f">Sized by<select class="inp" name="sz"><option value="top">Top size</option><option value="bottom">Bottom size</option><option value="shoe">Shoe size</option><option value="free">No size</option></select></label></div><div class="two"><label class="f">Season<select class="inp" name="season">'+Object.entries(SEASON).map(e=>'<option value="'+e[0]+'">'+e[1]+'</option>').join('')+'</select></label><label class="f">How many<input class="inp" name="t" type="number" min="0" value="1"></label></div><div class="btnrow"><button class="btn">Add category</button></div></form>';
+ if(S.customCats.length)h+='<div class="card">'+S.customCats.map(c=>'<div class="line"><div class="lbody"><b>'+esc(c.name)+'</b><span class="muted">'+esc(c.grp)+' · '+SZLABEL[c.sz]+' · '+SEASON[c.season]+'</span></div><button class="btn sm danger" data-act="delCat" data-id="'+c.id+'">Remove</button></div>').join('')+'</div>';
+ h+='<h2>Other</h2><div class="btnrow"><button class="btn danger" data-act="eraseAll">Erase everything</button></div><p class="muted">Kids Closet build '+BUILD+'. Size-to-age timing is a rough average guide; kids vary, so treat dates as a heads-up, not a promise.</p>';
+ setTimeout(async()=>{try{if(navigator.storage&&navigator.storage.persisted){const p=await navigator.storage.persisted();const el=$('#persist');if(el)el.textContent=p?'· protected from automatic clearing':'· not yet protected from automatic clearing (installing the app helps)'}}catch(e){}},0);
+ return h;
+}
+
+/* ---------- modals ---------- */
+function openModal(h){const m=$('#modal');m.innerHTML='<div class="sheet" role="dialog">'+h+'</div>';m.hidden=false;const f=m.querySelector('[autofocus]');if(f)setTimeout(()=>f.focus(),50)}
+function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML=''}
+let pendingConfirm=null;
+function askConfirm(msg,ok,fn){pendingConfirm=fn;openModal('<h2>'+esc(msg)+'</h2><div class="btnrow"><button class="btn" data-act="close">Cancel</button><button class="btn p" data-act="confirmOk">'+esc(ok)+'</button></div>')}
+let toastT=null;
+function toast(msg,undo){$('#toastMsg').textContent=msg;$('#toastUndo').hidden=!undo;const t=$('#toast');t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,undo?6000:3000)}
+
+function kidForm(k){
+ const isNew=!k;k=k||{sizes:{},color:COLORS[S.kids.length%COLORS.length]};
+ return '<h2>'+(isNew?'Add a kid':'Edit '+esc(k.name))+'</h2><form data-form="kid"><input type="hidden" name="id" value="'+esc(k.id||'')+'">'+
+ '<label class="f">Name<input class="inp" name="name" required value="'+esc(k.name||'')+'" '+(isNew?'autofocus':'')+'></label>'+
+ '<div class="two"><label class="f">Gender <small>for hand-me-down matching</small><select class="inp" name="sex"><option value="">Not set</option><option value="girl" '+(k.sex==='girl'?'selected':'')+'>Girl</option><option value="boy" '+(k.sex==='boy'?'selected':'')+'>Boy</option></select></label>'+
+ '<label class="f">Birthday<input class="inp" type="date" name="birth" value="'+esc(k.birth||'')+'"></label></div>'+
+ '<label class="f">…or just their age now <small>(fills an approximate birthday)</small><input class="inp" type="number" name="age" min="0" max="25" step="0.5" inputmode="decimal" placeholder="e.g. 7"></label>'+
+ '<div class="three"><label class="f">Top size<input class="inp" name="top" list="dl-top" value="'+esc(kidSize(k,'top'))+'" placeholder="7"></label><label class="f">Bottom size<input class="inp" name="bottom" list="dl-top" value="'+esc(kidSize(k,'bottom'))+'" placeholder="7"></label><label class="f">Shoe size<input class="inp" name="shoe" list="dl-shoe" value="'+esc(kidSize(k,'shoe'))+'" placeholder="1Y"></label></div>'+
+ '<p class="muted" style="margin:4px 0 0">Kids sizes: 2T–4T, 5, 6, 6X, 7, 8, 10… Shoes: toddler 4C–13C, then youth 1Y–7Y. Half sizes like 12.5C work too.</p>'+
+ '<label class="f">Colour</label><div class="colors">'+COLORS.map(c=>'<label><input type="radio" name="color" value="'+c+'" '+(k.color===c?'checked':'')+'><span style="background:'+c+'"></span></label>').join('')+'</div>'+
+ '<label class="f">Notes <small>(fit, preferences, allergies to fabrics…)</small><textarea class="inp" name="notes">'+esc(k.notes||'')+'</textarea></label>'+
+ '<div class="btnrow"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn p">Save</button></div>'+
+ (isNew?'':'<div class="btnrow"><button type="button" class="btn danger" data-act="delKid" data-id="'+k.id+'">Remove '+esc(k.name)+'</button></div>')+'</form>';
+}
+function catOptions(sel,szFilter){
+ return GROUPS.map(g=>{const cs=cats().filter(c=>c.grp===g&&(!szFilter||szFilter.includes(c.sz)));return cs.length?'<optgroup label="'+esc(g)+'">'+cs.map(c=>'<option value="'+c.id+'" '+(c.id===sel?'selected':'')+'>'+esc(c.name)+'</option>').join('')+'</optgroup>':''}).join('');
+}
+function itemForm(it,isNew){
+ const c=cat(it.cat);
+ return '<h2>'+(isNew?{have:'Add something they have',need:'Add a need',stored:'Add for later',outgrown:'Add outgrown item'}[it.status]:'Edit item')+'</h2><form data-form="item" data-change="item"><input type="hidden" name="id" value="'+esc(it.id||'')+'">'+
+ '<div class="two"><label class="f">Kid<select class="inp" name="kidId"><option value="">Nobody yet</option>'+kidsSorted().map(k=>'<option value="'+k.id+'" '+(k.id===it.kidId?'selected':'')+'>'+esc(k.name)+'</option>').join('')+'</select></label>'+
+ '<label class="f">Status<select class="inp" name="status">'+Object.entries(STATUS).map(e=>'<option value="'+e[0]+'" '+(e[0]===it.status?'selected':'')+'>'+e[1]+'</option>').join('')+'</select></label></div>'+
+ '<label class="f">Category<select class="inp" name="cat">'+catOptions(it.cat)+'</select></label>'+
+ '<label class="f">Description <small>optional</small><input class="inp" name="desc" value="'+esc(it.desc||'')+'" placeholder="e.g. navy snowsuit, from cousin"></label>'+
+ '<div class="three"><label class="f">Size<input class="inp" name="size" value="'+esc(it.size||'')+'" list="'+(c.sz==='shoe'?'dl-shoe':c.sz==='free'?'':'dl-top')+'"></label><label class="f">How many<input class="inp" name="qty" type="number" min="1" max="99" inputmode="numeric" value="'+esc(it.qty||1)+'"></label><label class="f">Cost $ CAD<input class="inp" name="cost" type="number" min="0" step="0.01" inputmode="decimal" value="'+esc(it.cost||'')+'" placeholder="each"></label></div>'+
+ '<div class="two"><label class="f">Fits<select class="inp" name="fit"><option value="any">Any kid</option><option value="girl" '+(it.fit==='girl'?'selected':'')+'>Girls only</option><option value="boy" '+(it.fit==='boy'?'selected':'')+'>Boys only</option></select></label>'+
+ '<label class="f">Where it\'s kept<input class="inp" name="location" list="dl-loc" value="'+esc(it.location||'')+'" placeholder="Bin 3, basement"></label></div>'+
+ '<label class="f">Notes<textarea class="inp" name="notes">'+esc(it.notes||'')+'</textarea></label>'+
+ '<div class="btnrow"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn p">Save</button></div>'+
+ (isNew?'':'<div class="btnrow"><button type="button" class="btn danger" data-act="delItem" data-id="'+it.id+'">Delete</button></div>')+'</form>';
+}
+function catSheet(k,c){
+ const its=S.items.filter(i=>i.kidId===k.id&&i.cat===c.id&&i.status!=='outgrown');
+ const by=s=>its.filter(i=>i.status===s);
+ let h='<h2>'+esc(c.name)+' · '+esc(k.name)+'</h2><p class="muted">'+(c.sz==='free'?'':'Current size '+esc(kidSize(k,c.sz)||'not set')+' · ')+'want '+target(c)+' · '+SEASON[c.season]+'</p>';
+ for(const s of ['have','need','stored']){const l=by(s);if(!l.length)continue;h+='<h3>'+STATUS[s]+'</h3><div class="card">'+l.map(it=>'<div class="line"><button class="lbody" data-act="editItem" data-id="'+it.id+'"><b>'+(it.desc?esc(it.desc):'(no description)')+'</b><span class="muted">'+itemMeta(it)+'</span></button></div>').join('')+'</div>'}
+ if(!its.length)h+='<p class="muted">Nothing recorded yet.</p>';
+ h+='<div class="btnrow"><button class="btn sm" data-act="newItem" data-status="have" data-cat="'+c.id+'">+ Have</button><button class="btn sm" data-act="newItem" data-status="need" data-cat="'+c.id+'">+ Need</button><button class="btn sm" data-act="newItem" data-status="stored" data-cat="'+c.id+'">+ For later</button></div><div class="btnrow"><button class="btn w" data-act="close">Done</button></div>';
+ return h;
+}
+
+/* ---------- actions ---------- */
+function curKid(){return kidById(V.kid)}
+function addItem(o){const it=Object.assign({id:uid(),qty:1,fit:'any',created:new Date().toISOString()},o);S.items.push(it);return it}
+const ACT={
+ tab(d){V.tab=d.tab;if(V.kid){V.kid=null;if(history.state&&history.state.k)history.back()}render();scrollTo(0,0)},
+ back(){history.state&&history.state.k?history.back():(V.kid=null,render())},
+ openKid(d){V.kid=d.id;V.ktab='now';history.pushState({k:1},'');render();scrollTo(0,0)},
+ ktab(d){V.ktab=d.t;render()},
+ addKid(){openModal(kidForm(null))},
+ editKid(){openModal(kidForm(curKid()))},
+ close(){closeModal()},
+ confirmOk(){const f=pendingConfirm;pendingConfirm=null;closeModal();if(f)f()},
+ undo(){if(undoSnap){S=normalize(JSON.parse(undoSnap));undoSnap=null;$('#toast').hidden=true;commit('Undone')}},
+ inc(d){const k=curKid(),c=cat(d.cat),size=kidSize(k,c.sz);let it=S.items.find(i=>i.kidId===k.id&&i.cat===c.id&&i.status==='have'&&!i.desc&&norm(i.size)===norm(size));if(it)it.qty=(+it.qty||1)+1;else addItem({kidId:k.id,cat:c.id,size,status:'have'});commit()},
+ dec(d){const k=curKid();const l=S.items.filter(i=>i.kidId===k.id&&i.cat===d.cat&&i.status==='have');if(!l.length)return;const it=l.filter(i=>!i.desc).pop()||l[l.length-1];if((+it.qty||1)>1)it.qty=+it.qty-1;else{snap();S.items=S.items.filter(i=>i!==it);commit('Removed '+cat(d.cat).name.toLowerCase()+(it.desc?' — '+it.desc:''),true);return}commit()},
+ catSheet(d){openModal(catSheet(curKid(),cat(d.cat)))},
+ newItem(d){
+  const k=d.nokid?null:curKid();let c=d.cat?cat(d.cat):null;
+  if(!c){const sz=d.sz?(d.sz==='top'?['top','bottom']:[d.sz]):null;c=cats().find(x=>!sz||sz.includes(x.sz))}
+  const it={kidId:k?k.id:'',cat:c.id,status:d.status||'have',size:d.size||(k?kidSize(k,c.sz):''),qty:1,fit:'any'};
+  openModal(itemForm(it,true));
+ },
+ editItem(d){const it=S.items.find(i=>i.id===d.id);if(it)openModal(itemForm(it,false))},
+ delItem(d){snap();S.items=S.items.filter(i=>i.id!==d.id);closeModal();commit('Item deleted',true)},
+ delKid(d){const k=kidById(d.id);const n=S.items.filter(i=>i.kidId===d.id).length;askConfirm('Remove '+k.name+'?'+(n?' Their '+n+' item entries will move to the stash as unassigned.':''),'Remove',()=>{snap();S.items.forEach(i=>{if(i.kidId===d.id){i.kidId='';if(i.status==='have'||i.status==='outgrown')i.status='stored'}});S.kids=S.kids.filter(x=>x.id!==d.id);V.kid=null;commit('Removed '+k.name,true)})},
+ bought(d){const it=S.items.find(i=>i.id===d.id);snap();const k=kidById(it.kidId);const now=k&&isNow(it)&&(sizePos(cat(it.cat).sz,it.size)===sizePos(cat(it.cat).sz,kidSize(k,cat(it.cat).sz))||cat(it.cat).sz==='free'||!it.size);it.status=now?'have':'stored';it.bought=new Date().toISOString();commit(now?'Bought — counted as in use':'Bought — saved for later',true)},
+ addShort(d){const k=curKid(),c=cat(d.cat);const listed=qtyOf(S.items.filter(i=>i.kidId===k.id&&i.cat===c.id&&i.status==='need'&&isNow(i)));const q=target(c)-haveCount(k,c)-listed;if(q>0)addItem({kidId:k.id,cat:c.id,size:kidSize(k,c.sz),qty:q,status:'need'});commit('Added to '+k.name+'\'s list')},
+ addAllShort(){const k=curKid();snap();let n=0;for(const c of shortCats(k)){const listed=qtyOf(S.items.filter(i=>i.kidId===k.id&&i.cat===c.id&&i.status==='need'&&isNow(i)));const q=target(c)-haveCount(k,c)-listed;if(q>0){addItem({kidId:k.id,cat:c.id,size:kidSize(k,c.sz),qty:q,status:'need'});n++}}commit(n?'Added '+n+' categories to the list':'Already on the list',!!n)},
+ claim(d){const it=S.items.find(i=>i.id===d.id);it.kidId=V.kid;commit('Set aside for '+curKid().name)},
+ passOn(d){
+  const k=curKid();const ids=d.id==='ALL'?S.items.filter(i=>i.kidId===k.id&&i.status==='outgrown').map(i=>i.id):[d.id];
+  const first=S.items.find(i=>i.id===ids[0]);
+  const others=kidsSorted().filter(x=>x.id!==k.id);
+  let h='<h2>Pass on '+(ids.length>1?ids.length+' items':esc(cat(first.cat).name.toLowerCase()))+'</h2>';
+  h+=others.map(o=>{const r=predict(o,cat(first.cat).sz,first.size);const warn=first.fit&&first.fit!=='any'&&o.sex&&first.fit!==o.sex;return '<button class="card" data-act="passTo" data-ids="'+ids.join(',')+'" data-to="'+o.id+'"><b>To '+esc(o.name)+'</b><div class="muted">'+(r?whenLabel(r):ageLabel(o))+(warn?' · marked '+first.fit+'s only':'')+'</div></button>'}).join('');
+  h+='<button class="card" data-act="passTo" data-ids="'+ids.join(',')+'" data-to="stash"><b>Into the stash</b><div class="muted">Keep it, no one assigned yet</div></button>';
+  h+='<button class="card" data-act="passTo" data-ids="'+ids.join(',')+'" data-to="gone"><b>Donated, sold or tossed</b><div class="muted">Remove from the app</div></button><div class="btnrow"><button class="btn w" data-act="close">Cancel</button></div>';
+  openModal(h);
+ },
+ passTo(d){snap();const ids=d.ids.split(',');const to=d.to;const o=kidById(to);
+  if(to==='gone')S.items=S.items.filter(i=>!ids.includes(i.id));
+  else S.items.forEach(i=>{if(!ids.includes(i.id))return;if(to==='stash'){i.kidId='';i.status='stored'}else{i.kidId=to;const c=cat(i.cat);i.status=(c.sz==='free'||sizePos(c.sz,i.size)===sizePos(c.sz,kidSize(o,c.sz)))?'have':'stored'}});
+  closeModal();commit(to==='gone'?'Removed':to==='stash'?'Moved to stash':'Passed to '+o.name,true)},
+ shopAll(d){V.shopAll=d.v==='1';render()},
+ shareList(){
+  const list=S.items.filter(i=>i.status==='need'&&(V.shopAll||isNow(i)));let t='Kids clothing list\n';
+  for(const k of kidsSorted().concat([null])){const its=list.filter(i=>k?i.kidId===k.id:!kidById(i.kidId));if(!its.length)continue;t+='\n'+(k?k.name:'Not assigned')+':\n'+its.map(i=>'- '+cat(i.cat).name+(i.desc?' ('+i.desc+')':'')+(i.size?', size '+i.size:'')+((+i.qty||1)>1?' x'+i.qty:'')).join('\n')+'\n'}
+  if(navigator.share)navigator.share({title:'Kids clothing list',text:t}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('List copied')).catch(()=>openModal('<h2>Shopping list</h2><textarea class="inp" style="min-height:300px">'+esc(t)+'</textarea><div class="btnrow"><button class="btn w" data-act="close">Close</button></div>'));
+  else openModal('<h2>Shopping list</h2><textarea class="inp" style="min-height:300px">'+esc(t)+'</textarea><div class="btnrow"><button class="btn w" data-act="close">Close</button></div>');
+ },
+ loc(d){V.loc=d.v;render()},
+ exportJson(){S.settings.lastBackup=new Date().toISOString();S.build=BUILD;download('kids-closet-backup_build-'+BUILD+'_'+today()+'.json',JSON.stringify(S,null,1),'application/json');save();render();toast('Backup saved to Downloads')},
+ exportCsv(){
+  const rows=[['kid','category','description','size','qty','status','fits','location','cost_cad_each','notes']];
+  for(const i of S.items)rows.push([(kidById(i.kidId)||{}).name||'',cat(i.cat).name,i.desc||'',i.size||'',i.qty||1,STATUS[i.status]||i.status,i.fit||'any',i.location||'',i.cost||'',i.notes||'']);
+  download('kids-closet_build-'+BUILD+'_'+today()+'.csv','﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv');
+ },
+ restore(){$('#restoreFile').value='';$('#restoreFile').click()},
+ delCat(d){const n=S.items.filter(i=>i.cat===d.id).length;askConfirm('Remove this category?'+(n?' '+n+' item entries use it and will be deleted.':''),'Remove',()=>{snap();S.customCats=S.customCats.filter(c=>c.id!==d.id);S.items=S.items.filter(i=>i.cat!==d.id);commit('Category removed',true)})},
+ eraseAll(){askConfirm('Erase all kids and items on this phone? Export a backup first if you might want them.','Erase everything',()=>{snap();S=blank();V.kid=null;commit('Everything erased',true)})},
+ sample(){
+  const now=new Date(),bd=y=>{const d=new Date(now.getTime()-y*YR);return d.toISOString().slice(0,10)};
+  const a={id:uid(),name:'Emma',sex:'girl',birth:bd(7.3),sizes:{top:'7',bottom:'7',shoe:'1Y'},color:COLORS[1]};
+  const b={id:uid(),name:'Liam',sex:'boy',birth:bd(4.4),sizes:{top:'4T',bottom:'4T',shoe:'11C'},color:COLORS[2]};
+  S.kids.push(a,b);
+  [['tops',6],['pants',4],['sweaters',3],['pjs',3],['under',8],['socks',6],['coat',1],['snowpants',1],['hats',2],['shoes',1],['boots',1]].forEach(([c,q])=>addItem({kidId:a.id,cat:c,size:kidSize(a,cat(c).sz),qty:q,status:'have'}));
+  [['tops',5],['pants',5],['pjs',4],['under',6],['socks',8],['coat',1],['hats',3],['shoes',1],['indoor',1]].forEach(([c,q])=>addItem({kidId:b.id,cat:c,size:kidSize(b,cat(c).sz),qty:q,status:'have'}));
+  addItem({kidId:b.id,cat:'boots',size:'12C',status:'need',cost:'45'});
+  addItem({kidId:b.id,cat:'snowpants',size:'4T',status:'need',cost:'35'});
+  addItem({kidId:a.id,cat:'coat',size:'8',desc:'Boxing Day clearance',status:'stored',location:'Bin 2 – basement',cost:'40'});
+  addItem({kidId:a.id,cat:'tops',size:'8',qty:4,status:'stored',location:'Bin 2 – basement'});
+  addItem({kidId:'',cat:'pants',size:'5',qty:3,status:'stored',desc:'from Emma',location:'Bin 1 – basement'});
+  addItem({kidId:'',cat:'jacket',size:'5',status:'stored',desc:'green, from Emma',location:'Bin 1 – basement'});
+  addItem({kidId:'',cat:'dress',size:'6',status:'stored',fit:'girl',desc:'party dress',location:'Bin 1 – basement'});
+  addItem({kidId:b.id,cat:'boots',size:'1Y',status:'stored',desc:'from cousin',location:'Garage shelf'});
+  commit('Sample family added. Erase it any time from Backup.');
+ }
+};
+const FORM={
+ kid(fd){
+  const id=fd.get('id');const old=id?JSON.parse(JSON.stringify(kidById(id))):null;
+  let birth=fd.get('birth');const age=parseFloat(fd.get('age'));
+  if(!birth&&!isNaN(age)){const d=new Date();d.setMonth(d.getMonth()-Math.round(age*12));d.setDate(d.getDate()-1);birth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  const k=id?kidById(id):{id:uid()};
+  Object.assign(k,{name:fd.get('name').trim(),sex:fd.get('sex'),birth,color:fd.get('color')||k.color||COLORS[0],notes:fd.get('notes'),sizes:{top:fd.get('top').trim(),bottom:fd.get('bottom').trim(),shoe:fd.get('shoe').trim()}});
+  if(!id)S.kids.push(k);
+  closeModal();
+  if(old&&sizeChanged(k,old))return;
+  commit(id?'Saved':'Added '+k.name);
+ },
+ item(fd){
+  const id=fd.get('id');const it=id?S.items.find(i=>i.id===id):{id:uid(),created:new Date().toISOString()};
+  Object.assign(it,{kidId:fd.get('kidId'),status:fd.get('status'),cat:fd.get('cat'),desc:fd.get('desc').trim(),size:fd.get('size').trim(),qty:Math.max(1,parseInt(fd.get('qty'))||1),cost:fd.get('cost'),fit:fd.get('fit'),location:fd.get('location').trim(),notes:fd.get('notes')});
+  if(!id)S.items.push(it);
+  closeModal();commit(id?'Saved':'Added');
+ },
+ targets(fd){for(const c of cats()){const v=fd.get('t_'+c.id);S.targets[c.id]=v===''?c.t:Math.max(0,parseInt(v)||0)}commit('Targets saved')},
+ addCat(fd){S.customCats.push({id:'c_'+uid().slice(0,8),name:fd.get('name').trim(),grp:fd.get('grp'),sz:fd.get('sz'),season:fd.get('season'),t:Math.max(0,parseInt(fd.get('t'))||0),custom:true});commit('Category added')},
+ sizes(fd){
+  const k=kidById(fd.get('kid'));snap();let moved=0,used=0;
+  for(const sz of ['top','bottom','shoe']){
+   if(fd.get('out_'+sz))S.items.forEach(i=>{if(i.kidId===k.id&&i.status==='have'&&cat(i.cat).sz===sz&&norm(i.size)!==norm(kidSize(k,sz))){i.status='outgrown';moved+=(+i.qty||1)}});
+   if(fd.get('use_'+sz))S.items.forEach(i=>{if(i.kidId===k.id&&i.status==='stored'&&cat(i.cat).sz===sz&&sizePos(sz,i.size)!=null&&sizePos(sz,i.size)===sizePos(sz,kidSize(k,sz))){i.status='have';used+=(+i.qty||1)}});
+  }
+  closeModal();commit([moved?moved+' moved to outgrown':'',used?used+' brought into use':''].filter(Boolean).join(', ')||'Saved',true);
+ }
+};
+function sizeChanged(k,old){
+ const parts=[];
+ for(const sz of ['top','bottom','shoe']){
+  const a=kidSize(old,sz),b=kidSize(k,sz);if(!a||!b||norm(a)===norm(b))continue;
+  const pa=sizePos(sz,a),pb=sizePos(sz,b);if(pa!=null&&pb!=null&&pb<pa)continue;
+  const outN=qtyOf(S.items.filter(i=>i.kidId===k.id&&i.status==='have'&&cat(i.cat).sz===sz&&norm(i.size)!==norm(b)));
+  const useN=qtyOf(S.items.filter(i=>i.kidId===k.id&&i.status==='stored'&&cat(i.cat).sz===sz&&sizePos(sz,i.size)!=null&&sizePos(sz,i.size)===pb));
+  if(outN||useN)parts.push({sz,a,b,outN,useN});
+ }
+ if(!parts.length)return false;
+ save();
+ openModal('<h2>'+esc(k.name)+' moved up a size</h2><form data-form="sizes"><input type="hidden" name="kid" value="'+k.id+'">'+parts.map(p=>'<div class="card"><b>'+SZLABEL[p.sz]+': '+esc(p.a)+' → '+esc(p.b)+'</b>'+(p.outN?'<label class="f" style="font-weight:400"><input type="checkbox" name="out_'+p.sz+'" checked> Move '+p.outN+' '+SZLABEL[p.sz].toLowerCase()+' item'+(p.outN>1?'s':'')+' not in size '+esc(p.b)+' to Outgrown</label>':'')+(p.useN?'<label class="f" style="font-weight:400"><input type="checkbox" name="use_'+p.sz+'" checked> Bring '+p.useN+' stashed size '+esc(p.b)+' item'+(p.useN>1?'s':'')+' into use</label>':'')+'</div>').join('')+'<div class="btnrow"><button type="button" class="btn" data-act="close">Not now</button><button class="btn p">Apply</button></div></form>');
+ render();return true;
+}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},2000)}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ if(e.target.id==='modal'){closeModal();return}
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b.dataset,b)}
+});
+document.addEventListener('submit',e=>{const f=FORM[e.target.dataset.form];if(f){e.preventDefault();f(new FormData(e.target),e.target)}});
+document.addEventListener('input',e=>{if(e.target.dataset.input==='q'){V.q=e.target.value;const el=$('#stashList');if(el)el.innerHTML=stashList(S.items.filter(i=>i.status==='stored'))}});
+document.addEventListener('change',e=>{
+ const f=e.target.form;
+ if(f&&f.dataset.change==='item'&&(e.target.name==='cat'||e.target.name==='kidId')){
+  const c=cat(f.cat.value),k=kidById(f.kidId.value);
+  f.size.setAttribute('list',c.sz==='shoe'?'dl-shoe':c.sz==='free'?'':'dl-top');
+  if(e.target.name==='cat'||!f.size.value)f.size.value=k?kidSize(k,c.sz):(c.sz==='free'?'':f.size.value);
+ }
+});
+$('#restoreFile').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{const d=normalize(JSON.parse(await file.text()));if(!d||d.app&&d.app!==APP)throw 0;
+  askConfirm('Replace everything on this phone with this backup ('+d.kids.length+' kids, '+d.items.length+' item entries)?','Replace',()=>{snap();S=d;V.kid=null;commit('Backup restored',true)});
+ }catch(err){toast('That file is not a Kids Closet backup')}
+});
+window.addEventListener('popstate',()=>{if(!$('#modal').hidden){closeModal();if(V.kid)history.pushState({k:1},'');return}if(V.kid){V.kid=null;render()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+
+(async()=>{
+ await load();render();
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+})();
+</script>
+</body>
+</html>

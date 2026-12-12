@@ -1,0 +1,58 @@
+KIDS CLOSET - build 001
+=======================
+Offline app for tracking kids' clothing: what each kid has now, what they need,
+and what's stashed for the sizes ahead. Same setup as Field Notes: everything is
+stored only in the phone's browser. Nothing is uploaded.
+
+FILES
+  index.html             the app
+  manifest.webmanifest   makes it installable
+  sw.js                  lets it open with no signal
+  icon-192.png, icon-512.png
+
+HOST IT ONCE (needed for offline install)
+A PWA has to be served over HTTPS. Easiest free option is GitHub Pages:
+  1. github.com > New repository (e.g. "kids-closet"), Public.
+  2. Add file > Upload files > drag in all five files above > Commit.
+  3. Settings > Pages > Branch: main, folder: / (root) > Save.
+  4. After a minute your app is at https://<your-username>.github.io/kids-closet/
+You can also put it in the same repo as Field Notes, in its own folder.
+
+INSTALL ON ANDROID
+  1. Open the address in Chrome while you have signal.
+  2. Chrome menu (three dots) > Install app (or Add to Home screen).
+  3. Open it once from the home screen, then try it in airplane mode.
+
+HOW IT'S ORGANISED
+  Kids tab     one card per kid: age, sizes, how many categories are short.
+  In a kid:
+    Now        each category with a have/want count. Tap + or - to count.
+               Out-of-season rows are faded (winter = Nov-Mar here).
+    Needs      the kid's shopping list, plus "Short for this season" with
+               one-tap Add.
+    Ahead      the next 4 clothing and shoe sizes, with a rough date for each,
+               and what's set aside or in the stash for that size.
+    Outgrown   after a size change; pass to a sibling, stash, or donate.
+  Shopping     everything to buy, all kids, with estimated cost in CAD. Share
+               sends it as text (Keep, Messages, email).
+  Stash        everything waiting for a kid to grow into it, by size, with
+               where it's kept (bin names) and which kid fits it next.
+  Backup       export/restore, per-category targets, your own categories.
+
+WHEN A KID GOES UP A SIZE
+Edit the kid and change the size. The app offers to move the old-size items to
+Outgrown and to bring stashed items in the new size into use.
+
+BACK UP
+Backup tab > Export backup (.json). Keep the file somewhere safe. The app shows
+a reminder on the Kids tab when the last backup is over two weeks old.
+Export spreadsheet (.csv) opens in Excel or Google Sheets.
+Restore: Backup > Restore backup > pick the .json file (replaces what's on the
+phone; there's an Undo right after).
+
+UPDATING
+Upload new files over the old ones. The phone picks up the update the next time
+the app opens with signal.
+
+NOTES
+Size-to-age dates are rough averages. Treat them as a heads-up, not a promise.
