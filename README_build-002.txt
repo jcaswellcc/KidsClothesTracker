@@ -1,5 +1,14 @@
-KIDS CLOSET - build 001
+KIDS CLOSET - build 002
 =======================
+
+WHAT'S NEW IN BUILD 002
+  - The page behind a pop-up no longer scrolls while the pop-up is open.
+  - Optional photo on any clothing item: Take photo (camera) or Gallery.
+    A small thumbnail shows in every list; tap it in the item to see it full
+    size. Photos are shrunk to about 1600 px so they stay small.
+  - Backups now include the photos, so the .json file gets bigger as you add
+    them. Build 001 backups still restore.
+
 Offline app for tracking kids' clothing: what each kid has now, what they need,
 and what's stashed for the sizes ahead. Same setup as Field Notes: everything is
 stored only in the phone's browser. Nothing is uploaded.
@@ -44,6 +53,7 @@ Edit the kid and change the size. The app offers to move the old-size items to
 Outgrown and to bring stashed items in the new size into use.
 
 BACK UP
+(Photos are included in the .json backup.)
 Backup tab > Export backup (.json). Keep the file somewhere safe. The app shows
 a reminder on the Kids tab when the last backup is over two weeks old.
 Export spreadsheet (.csv) opens in Excel or Google Sheets.
