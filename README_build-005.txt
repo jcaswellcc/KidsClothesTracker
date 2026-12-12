@@ -1,7 +1,15 @@
-KIDS CLOSET - build 004
+KIDS CLOSET - build 005
 =======================
 
-WHAT'S NEW IN BUILD 004
+WHAT'S NEW IN BUILD 005
+  - Toned down: the main screens are a calm neutral (slate and warm off-white).
+  - A kid's own pages take a soft tint from their gender: dusty rose for a
+    girl, dusty blue for a boy (neutral if gender isn't set). Dark mode too.
+  - Look options under Backup are now Neutral (default), Sage, Blush and
+    Lavender, for the main screens only.
+  - Plain slate icon.
+
+BUILD 004
   - New softer look: blush pink and warm cream, a rounded font (Nunito),
     rounder buttons and cards, and a new icon. Dark mode matches.
   - Pick a look under Backup > Look: Blush (default), Lavender, or Sage (the

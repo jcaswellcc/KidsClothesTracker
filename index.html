@@ -4,27 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kids Closet</title>
-<meta name="claude:search" content="An offline phone app for tracking children's clothing. Add kids with ages and sizes, count what each has against targets, keep a shopping list, and stash hand-me-downs for sizes ahead with estimated dates. Soft blush-pink and cream mobile layout (lavender and sage themes too) with bottom tabs, like a wardrobe inventory or closet tracker.">
-<meta name="theme-color" content="#c25d85">
-<meta name="description" content="Offline tracker for kids' clothing: what you have, what you need, and what's stashed for later. Build 004.">
+<meta name="claude:search" content="An offline phone app for tracking children's clothing. Add kids with ages and sizes, count what each has against targets, keep a shopping list, and stash hand-me-downs for sizes ahead with estimated dates. Calm neutral mobile layout; each kid's pages take a soft rose or soft blue tint with bottom tabs, like a wardrobe inventory or closet tracker.">
+<meta name="theme-color" content="#5f6b7a">
+<meta name="description" content="Offline tracker for kids' clothing: what you have, what you need, and what's stashed for later. Build 005.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#fbf5f3;--card:#fff;--ink:#3b2933;--muted:#8b7380;--line:#f0dfe3;--acc:#b9577c;--acc-ink:#fff;--acc2:#f9e5ec;--hd:linear-gradient(120deg,#c25d85 0%,#d9857f 100%);--warn:#c0672f;--warnbg:#fdeee3;--ok:#3f8a66;--okbg:#e6f4ec;--lst:#e4ecfa;--lst-ink:#3a63a8;--hole:#f9d6d2;--hole-ink:#a3271a;--dim:.55}
-html[data-theme=lavender]{--bg:#f8f6fc;--card:#fff;--ink:#2f2a3d;--muted:#7b7390;--line:#e6dff3;--acc:#7c62b8;--acc-ink:#fff;--acc2:#eee8f9;--hd:linear-gradient(120deg,#7c62b8 0%,#b67fb4 100%)}
-html[data-theme=sage]{--bg:#f5f3ee;--card:#fff;--ink:#1c2420;--muted:#65706a;--line:#e1dcd2;--acc:#2f6f5e;--acc-ink:#fff;--acc2:#e6f0eb;--hd:#2f6f5e}
-@media (prefers-color-scheme:dark){:root{--bg:#1d1519;--card:#2a1f25;--ink:#f4e9ee;--muted:#b69caa;--line:#3e2e37;--acc:#ea93b4;--acc-ink:#2a1420;--acc2:#3f2632;--hd:linear-gradient(120deg,#8f3f61 0%,#9b5a55 100%);--warn:#f0a06b;--warnbg:#3a2a1f;--ok:#7fd29b;--okbg:#1f3326;--lst:#1f2b42;--lst-ink:#9dbbf0;--hole:#4a211c;--hole-ink:#ff9d8f}
-html[data-theme=lavender]{--bg:#17151f;--card:#221f2d;--ink:#ece8f6;--muted:#a59dbb;--line:#353046;--acc:#b9a4ef;--acc-ink:#1d1630;--acc2:#2e2742;--hd:linear-gradient(120deg,#54418a 0%,#7d4f7c 100%)}
-html[data-theme=sage]{--bg:#141917;--card:#1e2522;--ink:#e8ece9;--muted:#9aa59f;--line:#313a36;--acc:#5fb39a;--acc-ink:#0d1412;--acc2:#22322c;--hd:#24574a}}
+:root{--bg:#f7f5f2;--card:#fff;--ink:#2b2a2e;--muted:#76727a;--line:#e7e2dc;--acc:#5f6b7a;--acc-ink:#fff;--acc2:#eceef2;--hd:#5f6b7a;--warn:#b8662e;--warnbg:#fbeee4;--ok:#3f7f5f;--okbg:#e7f2eb;--lst:#e4ecfa;--lst-ink:#3a63a8;--hole:#f6dcd8;--hole-ink:#a3271a;--dim:.55}
+html[data-theme=blush]{--acc:#b46e86;--acc2:#f6eaee;--hd:#b46e86}
+html[data-theme=lavender]{--acc:#7d6aa8;--acc2:#efebf7;--hd:#7d6aa8}
+html[data-theme=sage]{--acc:#4f7a6a;--acc2:#e8f0ec;--hd:#4f7a6a}
+html[data-kid=girl]{--acc:#b46e86;--acc2:#f6eaee;--hd:#b46e86}
+html[data-kid=boy]{--acc:#4d7aa3;--acc2:#e7eef6;--hd:#4d7aa3}
+@media (prefers-color-scheme:dark){:root{--bg:#18191b;--card:#232427;--ink:#ecebee;--muted:#a3a0a8;--line:#35363a;--acc:#a9b4c4;--acc-ink:#16181b;--acc2:#2d3138;--hd:#3b4350;--warn:#f0a06b;--warnbg:#3a2a1f;--ok:#7fd29b;--okbg:#1f3326;--lst:#1f2b42;--lst-ink:#9dbbf0;--hole:#4a211c;--hole-ink:#ff9d8f}
+html[data-theme=blush]{--acc:#e0a5b8;--acc2:#3a2930;--hd:#6c4352}
+html[data-theme=lavender]{--acc:#bcaee6;--acc2:#2f2a3d;--hd:#4f4470}
+html[data-theme=sage]{--acc:#8cc2ad;--acc2:#24302b;--hd:#2f5246}
+html[data-kid=girl]{--acc:#e0a5b8;--acc2:#3a2930;--hd:#6c4352}
+html[data-kid=boy]{--acc:#9fc1e3;--acc2:#26303b;--hd:#2f4b68}}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font:16px/1.45 "Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-header{background:var(--hd)!important;color:#fff!important;box-shadow:0 2px 10px rgba(80,30,50,.12);position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--acc);color:var(--acc-ink)}
+header{background:var(--hd)!important;color:#fff!important;transition:background .25s;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--acc);color:var(--acc-ink)}
 header h1{font-weight:800;letter-spacing:.01em;font-size:20px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .b{font-size:12px;opacity:.8}
 #back{background:none;border:0;color:inherit;font-size:28px;line-height:1;padding:0 8px 0 0;min-height:40px}
@@ -37,7 +43,7 @@ nav .n{background:var(--warn);color:#fff;border-radius:9px;font-size:11px;paddin
 h2{font-size:18px;margin:18px 0 8px}
 h3{font-size:15px;margin:18px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .muted{color:var(--muted);font-size:14px}
-.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 3px rgba(120,60,80,.06);border-radius:18px;padding:12px 14px;margin:0 0 10px}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 10px}
 .kidcard{display:flex;gap:12px;align-items:flex-start}
 .dot{width:14px;height:14px;border-radius:50%;flex:none;margin-top:5px}
 .grow{flex:1;min-width:0}
@@ -130,7 +136,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 </style>
 </head>
 <body>
-<header><button id="back" data-act="back" hidden aria-label="Back">‹</button><h1 id="title">Kids Closet</h1><span class="b">build 004</span></header>
+<header><button id="back" data-act="back" hidden aria-label="Back">‹</button><h1 id="title">Kids Closet</h1><span class="b">build 005</span></header>
 <main id="main"><p class="muted">Loading…</p></main>
 <nav id="nav">
   <button data-act="tab" data-tab="kids"><span class="i">👕</span>Kids</button>
@@ -147,7 +153,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 <datalist id="dl-top"></datalist><datalist id="dl-shoe"></datalist><datalist id="dl-loc"></datalist>
 <script>
 'use strict';
-const BUILD='004';
+const BUILD='005';
 const APP='kids-closet';
 
 /* ---------- reference data ---------- */
@@ -178,9 +184,9 @@ const CLOTH=[['0-3M',.12],['3-6M',.37],['6-12M',.75],['12-18M',1.25],['18-24M',1
 const SHOE=[['2C',.4],['3C',.6],['4C',.8],['5C',1],['6C',1.4],['7C',1.9],['8C',2.4],['9C',3],['10C',3.6],['11C',4.3],['12C',5],['13C',5.7],['1Y',6.4],['2Y',7.2],['3Y',8],['4Y',9],['5Y',10],['6Y',11],['7Y',12],['Adult 8',13.5],['Adult 9',14.5],['Adult 10',15.5],['Adult 11',16.5],['Adult 12',17.5]];
 const SEASON={all:'All year',winter:'Winter',summer:'Summer',springfall:'Spring/fall'};
 const STATUS={have:'Have (in use)',need:'Need',stored:'For later (stashed)',outgrown:'Outgrown'};
-const COLORS=['#d4728f','#8b6fc0','#5b95c9','#e3a04f','#5fa889','#e07a62'];
-const THEMES={blush:['Blush','#c25d85'],lavender:['Lavender','#7c62b8'],sage:['Sage','#2f6f5e']};
-function applyTheme(){const t=THEMES[S.settings.theme]?S.settings.theme:'blush';document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEMES[t][1]}
+const COLORS=['#c9849a','#6f94bd','#9a8bc0','#d3a35e','#6fa78c','#c98a74'];
+const THEMES={neutral:['Neutral','#5f6b7a'],sage:['Sage','#4f7a6a'],blush:['Blush','#b46e86'],lavender:['Lavender','#7d6aa8']};
+function applyTheme(){const t=THEMES[S.settings.theme]?S.settings.theme:'neutral';document.documentElement.dataset.theme=t;const k=V.kid&&kidById(V.kid);const g=k&&(k.sex==='girl'||k.sex==='boy')?k.sex:'';if(g)document.documentElement.dataset.kid=g;else delete document.documentElement.dataset.kid;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.querySelector('header')||document.body).backgroundColor||THEMES[t][1]}
 const SZLABEL={top:'Tops',bottom:'Bottoms',shoe:'Shoes',free:'No size'};
 const YR=365.25*864e5;
 
@@ -296,6 +302,7 @@ function itemMeta(it){const p=[];if(it.size)p.push('size '+esc(it.size));if((+it
 function render(){
  if(!S)return;
  const k=V.kid&&kidById(V.kid); if(V.kid&&!k)V.kid=null;
+ applyTheme();
  $('#back').hidden=!V.kid;
  $('#title').textContent=V.kid?k.name:{kids:'Kids Closet',shop:'Shopping list',stash:'Stash for later',backup:'Backup & settings'}[V.tab];
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===V.tab));
@@ -512,7 +519,7 @@ function vBackup(){
  const lb=S.settings.lastBackup;
  let h='<div class="card"><b>Your data lives only on this phone</b><p class="muted">Clearing Chrome\'s site data or losing the phone loses it. Back up now and then, and keep the file somewhere safe (Drive, email to yourself, a computer).</p><p class="muted">Last backup: '+(lb?new Date(lb).toLocaleString():'never')+'<br>'+S.kids.length+' kids · '+S.items.length+' item entries · storage: '+({idb:'IndexedDB',ls:'local storage',memory:'memory only (will not survive closing!)'}[storeKind])+' <span id="persist"></span></p>';
  h+='<div class="btnrow"><button class="btn p" data-act="exportJson">Export backup (.json)</button></div><div class="btnrow"><button class="btn" data-act="exportCsv">Export spreadsheet (.csv)</button><button class="btn" data-act="restore">Restore backup</button></div></div>';
- h+='<h2>Look</h2><div class="chips">'+Object.entries(THEMES).map(([k,v])=>'<button class="chip '+((S.settings.theme||'blush')===k?'on':'')+'" data-act="setTheme" data-v="'+k+'"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+v[1]+';margin-right:6px;vertical-align:-1px"></span>'+v[0]+'</button>').join('')+'</div>';
+ h+='<h2>Look</h2><p class="muted">Main screens use this colour. Each kid\'s own pages use soft rose for a girl and soft blue for a boy.</p><div class="chips">'+Object.entries(THEMES).map(([k,v])=>'<button class="chip '+((S.settings.theme||'neutral')===k?'on':'')+'" data-act="setTheme" data-v="'+k+'"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+v[1]+';margin-right:6px;vertical-align:-1px"></span>'+v[0]+'</button>').join('')+'</div>';
  h+='<h2>How many of each you want</h2><p class="muted">These targets drive the “short” counts and suggestions. Set 0 to hide a category from the short list.</p><form class="card" data-form="targets"><div class="tgrid">'+cats().map(c=>'<label for="t_'+c.id+'">'+esc(c.name)+' <span class="muted">'+SEASON[c.season]+'</span></label><input class="inp" id="t_'+c.id+'" name="t_'+c.id+'" type="number" min="0" max="99" inputmode="numeric" value="'+target(c)+'">').join('')+'</div><div class="btnrow"><button class="btn p">Save targets</button></div></form>';
  h+='<h2>Add your own category</h2><form class="card" data-form="addCat"><label class="f">Name<input class="inp" name="name" required placeholder="e.g. Hockey gear, Leotards"></label><div class="two"><label class="f">Group<select class="inp" name="grp">'+GROUPS.map(g=>'<option>'+g+'</option>').join('')+'</select></label><label class="f">Sized by<select class="inp" name="sz"><option value="top">Top size</option><option value="bottom">Bottom size</option><option value="shoe">Shoe size</option><option value="free">No size</option></select></label></div><div class="two"><label class="f">Season<select class="inp" name="season">'+Object.entries(SEASON).map(e=>'<option value="'+e[0]+'">'+e[1]+'</option>').join('')+'</select></label><label class="f">How many<input class="inp" name="t" type="number" min="0" value="1"></label></div><div class="btnrow"><button class="btn">Add category</button></div></form>';
  if(S.customCats.length)h+='<div class="card">'+S.customCats.map(c=>'<div class="line"><div class="lbody"><b>'+esc(c.name)+'</b><span class="muted">'+esc(c.grp)+' · '+SZLABEL[c.sz]+' · '+SEASON[c.season]+'</span></div><button class="btn sm danger" data-act="delCat" data-id="'+c.id+'">Remove</button></div>').join('')+'</div>';
@@ -649,8 +656,8 @@ const ACT={
  eraseAll(){askConfirm('Erase all kids and items on this phone? Export a backup first if you might want them.','Erase everything',()=>{snap();S=blank();V.kid=null;commit('Everything erased',true)})},
  sample(){
   const now=new Date(),bd=y=>{const d=new Date(now.getTime()-y*YR);return d.toISOString().slice(0,10)};
-  const a={id:uid(),name:'Emma',sex:'girl',birth:bd(7.3),sizes:{top:'7',bottom:'7',shoe:'1Y'},color:COLORS[1]};
-  const b={id:uid(),name:'Liam',sex:'boy',birth:bd(4.4),sizes:{top:'4T',bottom:'4T',shoe:'11C'},color:COLORS[2]};
+  const a={id:uid(),name:'Emma',sex:'girl',birth:bd(7.3),sizes:{top:'7',bottom:'7',shoe:'1Y'},color:COLORS[0]};
+  const b={id:uid(),name:'Liam',sex:'boy',birth:bd(4.4),sizes:{top:'4T',bottom:'4T',shoe:'11C'},color:COLORS[1]};
   S.kids.push(a,b);
   [['tops',6],['pants',4],['sweaters',3],['pjs',3],['under',8],['socks',6],['coat',1],['snowpants',1],['hats',2],['shoes',1],['boots',1]].forEach(([c,q])=>addItem({kidId:a.id,cat:c,size:kidSize(a,cat(c).sz),qty:q,status:'have'}));
   [['tops',5],['pants',5],['pjs',4],['under',6],['socks',8],['coat',1],['hats',3],['shoes',1],['indoor',1]].forEach(([c,q])=>addItem({kidId:b.id,cat:c,size:kidSize(b,cat(c).sz),qty:q,status:'have'}));

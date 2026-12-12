@@ -1,5 +1,5 @@
-// Kids Closet service worker - build 004
-const CACHE='kids-closet-004';
+// Kids Closet service worker - build 005
+const CACHE='kids-closet-005';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!=='kc-fonts').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
