@@ -1,7 +1,15 @@
-KIDS CLOSET - build 003
+KIDS CLOSET - build 004
 =======================
 
-WHAT'S NEW IN BUILD 003
+WHAT'S NEW IN BUILD 004
+  - New softer look: blush pink and warm cream, a rounded font (Nunito),
+    rounder buttons and cards, and a new icon. Dark mode matches.
+  - Pick a look under Backup > Look: Blush (default), Lavender, or Sage (the
+    original green).
+  - Map colours for "on the list" are now blue so they don't blend with pink.
+  - The font is saved for offline use after the first open with signal.
+
+BUILD 003
   - Stash can be grouped by Kid (default), Size or Place. Under each kid you
     see what's set aside for them, plus unclaimed stash they're likely to fit
     next.

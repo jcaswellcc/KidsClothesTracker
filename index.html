@@ -4,22 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kids Closet</title>
-<meta name="claude:search" content="An offline phone app for tracking children's clothing. Add kids with ages and sizes, count what each has against targets, keep a shopping list, and stash hand-me-downs for sizes ahead with estimated dates. Green and cream mobile layout with bottom tabs, like a wardrobe inventory or closet tracker.">
-<meta name="theme-color" content="#2f6f5e">
-<meta name="description" content="Offline tracker for kids' clothing: what you have, what you need, and what's stashed for later. Build 003.">
+<meta name="claude:search" content="An offline phone app for tracking children's clothing. Add kids with ages and sizes, count what each has against targets, keep a shopping list, and stash hand-me-downs for sizes ahead with estimated dates. Soft blush-pink and cream mobile layout (lavender and sage themes too) with bottom tabs, like a wardrobe inventory or closet tracker.">
+<meta name="theme-color" content="#c25d85">
+<meta name="description" content="Offline tracker for kids' clothing: what you have, what you need, and what's stashed for later. Build 004.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#f5f3ee;--card:#fff;--ink:#1c2420;--muted:#65706a;--line:#e1dcd2;--acc:#2f6f5e;--acc-ink:#fff;--acc2:#e6f0eb;--warn:#a84f17;--warnbg:#fbece1;--ok:#2d7a47;--okbg:#e5f3e9;--dim:.55}
-@media (prefers-color-scheme:dark){:root{--bg:#141917;--card:#1e2522;--ink:#e8ece9;--muted:#9aa59f;--line:#313a36;--acc:#5fb39a;--acc-ink:#0d1412;--acc2:#22322c;--warn:#f0a06b;--warnbg:#3a2a1f;--ok:#7fd29b;--okbg:#1f3326}}
+:root{--bg:#fbf5f3;--card:#fff;--ink:#3b2933;--muted:#8b7380;--line:#f0dfe3;--acc:#b9577c;--acc-ink:#fff;--acc2:#f9e5ec;--hd:linear-gradient(120deg,#c25d85 0%,#d9857f 100%);--warn:#c0672f;--warnbg:#fdeee3;--ok:#3f8a66;--okbg:#e6f4ec;--lst:#e4ecfa;--lst-ink:#3a63a8;--hole:#f9d6d2;--hole-ink:#a3271a;--dim:.55}
+html[data-theme=lavender]{--bg:#f8f6fc;--card:#fff;--ink:#2f2a3d;--muted:#7b7390;--line:#e6dff3;--acc:#7c62b8;--acc-ink:#fff;--acc2:#eee8f9;--hd:linear-gradient(120deg,#7c62b8 0%,#b67fb4 100%)}
+html[data-theme=sage]{--bg:#f5f3ee;--card:#fff;--ink:#1c2420;--muted:#65706a;--line:#e1dcd2;--acc:#2f6f5e;--acc-ink:#fff;--acc2:#e6f0eb;--hd:#2f6f5e}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1519;--card:#2a1f25;--ink:#f4e9ee;--muted:#b69caa;--line:#3e2e37;--acc:#ea93b4;--acc-ink:#2a1420;--acc2:#3f2632;--hd:linear-gradient(120deg,#8f3f61 0%,#9b5a55 100%);--warn:#f0a06b;--warnbg:#3a2a1f;--ok:#7fd29b;--okbg:#1f3326;--lst:#1f2b42;--lst-ink:#9dbbf0;--hole:#4a211c;--hole-ink:#ff9d8f}
+html[data-theme=lavender]{--bg:#17151f;--card:#221f2d;--ink:#ece8f6;--muted:#a59dbb;--line:#353046;--acc:#b9a4ef;--acc-ink:#1d1630;--acc2:#2e2742;--hd:linear-gradient(120deg,#54418a 0%,#7d4f7c 100%)}
+html[data-theme=sage]{--bg:#141917;--card:#1e2522;--ink:#e8ece9;--muted:#9aa59f;--line:#313a36;--acc:#5fb39a;--acc-ink:#0d1412;--acc2:#22322c;--hd:#24574a}}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+body{font:16px/1.45 "Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--acc);color:var(--acc-ink)}
-header h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header{background:var(--hd)!important;color:#fff!important;box-shadow:0 2px 10px rgba(80,30,50,.12);position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--acc);color:var(--acc-ink)}
+header h1{font-weight:800;letter-spacing:.01em;font-size:20px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .b{font-size:12px;opacity:.8}
 #back{background:none;border:0;color:inherit;font-size:28px;line-height:1;padding:0 8px 0 0;min-height:40px}
 main{padding:12px;max-width:720px;margin:0 auto}
@@ -31,7 +37,7 @@ nav .n{background:var(--warn);color:#fff;border-radius:9px;font-size:11px;paddin
 h2{font-size:18px;margin:18px 0 8px}
 h3{font-size:15px;margin:18px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .muted{color:var(--muted);font-size:14px}
-.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 3px rgba(120,60,80,.06);border-radius:18px;padding:12px 14px;margin:0 0 10px}
 .kidcard{display:flex;gap:12px;align-items:flex-start}
 .dot{width:14px;height:14px;border-radius:50%;flex:none;margin-top:5px}
 .grow{flex:1;min-width:0}
@@ -39,7 +45,7 @@ h3{font-size:15px;margin:18px 0 6px;color:var(--muted);text-transform:uppercase;
 .badge{font-size:12px;border-radius:10px;padding:2px 8px;white-space:nowrap;background:var(--acc2);color:var(--acc)}
 .badge.warn{background:var(--warnbg);color:var(--warn)}
 .badge.ok{background:var(--okbg);color:var(--ok)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600}
 .btn.p{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .btn.w{width:100%}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
@@ -50,14 +56,14 @@ h3{font-size:15px;margin:18px 0 6px;color:var(--muted);text-transform:uppercase;
 .subtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin:10px 0;position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:4}
 .subtabs button{border:0;background:none;border-radius:9px;min-height:38px;font-size:14px;color:var(--muted)}
 .subtabs button.on{background:var(--acc2);color:var(--acc);font-weight:700}
-.crow{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;margin:0 0 6px}
+.crow{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 12px;margin:0 0 6px}
 .crow.off{opacity:var(--dim)}
 .crow.short{border-left:4px solid var(--warn)}
 .crow.full{border-left:4px solid var(--ok)}
 .cname{flex:1;min-width:0;text-align:left;background:none;border:0;padding:4px 0;display:flex;flex-direction:column}
 .cname small{color:var(--muted);font-size:12px}
 .stepper{display:flex;align-items:center;gap:4px}
-.stepper button{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:22px;line-height:1}
+.stepper button{width:42px;height:42px;border-radius:50%;color:var(--acc);border:1px solid var(--line);background:var(--bg);font-size:22px;line-height:1}
 .cnt{min-width:46px;text-align:center;font-size:14px;color:var(--muted)}
 .cnt b{font-size:18px;color:var(--ink)}
 .line{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
@@ -99,12 +105,11 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 .mc b{font-size:15px}
 .mc small{color:var(--muted);font-size:11px}
 .mc.ok{background:var(--okbg);border-color:transparent}.mc.ok b{color:var(--ok)}
-.mc.hole{background:#f7d9d4;border-color:transparent}.mc.hole b{color:#a3271a}
+.mc.hole{background:var(--hole);border-color:transparent}.mc.hole b{color:var(--hole-ink)}
 .mc.part{background:var(--warnbg);border-color:transparent}.mc.part b{color:var(--warn)}
-.mc.listed{background:var(--acc2);border-color:transparent}.mc.listed b{color:var(--acc)}
+.mc.listed{background:var(--lst);border-color:transparent}.mc.listed b{color:var(--lst-ink)}
 .mc.na{opacity:.4}
 .mc i{position:absolute;top:3px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
-@media (prefers-color-scheme:dark){.mc.hole{background:#4a211c}.mc.hole b{color:#ff9d8f}}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0}
 .legend span{display:inline-flex;align-items:center;gap:4px}
 .legend em{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--muted)}
@@ -125,7 +130,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 </style>
 </head>
 <body>
-<header><button id="back" data-act="back" hidden aria-label="Back">‹</button><h1 id="title">Kids Closet</h1><span class="b">build 003</span></header>
+<header><button id="back" data-act="back" hidden aria-label="Back">‹</button><h1 id="title">Kids Closet</h1><span class="b">build 004</span></header>
 <main id="main"><p class="muted">Loading…</p></main>
 <nav id="nav">
   <button data-act="tab" data-tab="kids"><span class="i">👕</span>Kids</button>
@@ -142,7 +147,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 <datalist id="dl-top"></datalist><datalist id="dl-shoe"></datalist><datalist id="dl-loc"></datalist>
 <script>
 'use strict';
-const BUILD='003';
+const BUILD='004';
 const APP='kids-closet';
 
 /* ---------- reference data ---------- */
@@ -173,7 +178,9 @@ const CLOTH=[['0-3M',.12],['3-6M',.37],['6-12M',.75],['12-18M',1.25],['18-24M',1
 const SHOE=[['2C',.4],['3C',.6],['4C',.8],['5C',1],['6C',1.4],['7C',1.9],['8C',2.4],['9C',3],['10C',3.6],['11C',4.3],['12C',5],['13C',5.7],['1Y',6.4],['2Y',7.2],['3Y',8],['4Y',9],['5Y',10],['6Y',11],['7Y',12],['Adult 8',13.5],['Adult 9',14.5],['Adult 10',15.5],['Adult 11',16.5],['Adult 12',17.5]];
 const SEASON={all:'All year',winter:'Winter',summer:'Summer',springfall:'Spring/fall'};
 const STATUS={have:'Have (in use)',need:'Need',stored:'For later (stashed)',outgrown:'Outgrown'};
-const COLORS=['#2f6f5e','#c2544a','#3d6fb6','#c08a1e','#8a4fb0','#d06c9a'];
+const COLORS=['#d4728f','#8b6fc0','#5b95c9','#e3a04f','#5fa889','#e07a62'];
+const THEMES={blush:['Blush','#c25d85'],lavender:['Lavender','#7c62b8'],sage:['Sage','#2f6f5e']};
+function applyTheme(){const t=THEMES[S.settings.theme]?S.settings.theme:'blush';document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEMES[t][1]}
 const SZLABEL={top:'Tops',bottom:'Bottoms',shoe:'Shoes',free:'No size'};
 const YR=365.25*864e5;
 
@@ -387,7 +394,7 @@ function cover(k,c,col){
 }
 function vMap(k){
  let h='<p class="muted">Each row is a category, each column a size: now and the next three. Numbers are what you have or have stashed against how many you want, so red and orange cells are the holes to fill.</p>';
- h+='<div class="legend"><span><em style="background:var(--okbg)"></em>covered</span><span><em style="background:var(--acc2)"></em>gap is on the list</span><span><em style="background:var(--warnbg)"></em>partly</span><span><em style="background:#f7d9d4"></em>nothing yet</span><span><em style="background:var(--acc);border-radius:50%;width:8px;height:8px"></em>uses unclaimed stash</span></div>';
+ h+='<div class="legend"><span><em style="background:var(--okbg)"></em>covered</span><span><em style="background:var(--lst)"></em>gap is on the list</span><span><em style="background:var(--warnbg)"></em>partly</span><span><em style="background:var(--hole)"></em>nothing yet</span><span><em style="background:var(--acc);border-radius:50%;width:8px;height:8px"></em>uses unclaimed stash</span></div>';
  const secs=[{l:'Clothing',sz:'top',f:c=>c.sz==='top'||c.sz==='bottom'},{l:'Footwear',sz:'shoe',f:c=>c.sz==='shoe'}];
  for(const sec of secs){
   const rows=cats().filter(c=>sec.f(c)&&target(c)>0);
@@ -505,6 +512,7 @@ function vBackup(){
  const lb=S.settings.lastBackup;
  let h='<div class="card"><b>Your data lives only on this phone</b><p class="muted">Clearing Chrome\'s site data or losing the phone loses it. Back up now and then, and keep the file somewhere safe (Drive, email to yourself, a computer).</p><p class="muted">Last backup: '+(lb?new Date(lb).toLocaleString():'never')+'<br>'+S.kids.length+' kids · '+S.items.length+' item entries · storage: '+({idb:'IndexedDB',ls:'local storage',memory:'memory only (will not survive closing!)'}[storeKind])+' <span id="persist"></span></p>';
  h+='<div class="btnrow"><button class="btn p" data-act="exportJson">Export backup (.json)</button></div><div class="btnrow"><button class="btn" data-act="exportCsv">Export spreadsheet (.csv)</button><button class="btn" data-act="restore">Restore backup</button></div></div>';
+ h+='<h2>Look</h2><div class="chips">'+Object.entries(THEMES).map(([k,v])=>'<button class="chip '+((S.settings.theme||'blush')===k?'on':'')+'" data-act="setTheme" data-v="'+k+'"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+v[1]+';margin-right:6px;vertical-align:-1px"></span>'+v[0]+'</button>').join('')+'</div>';
  h+='<h2>How many of each you want</h2><p class="muted">These targets drive the “short” counts and suggestions. Set 0 to hide a category from the short list.</p><form class="card" data-form="targets"><div class="tgrid">'+cats().map(c=>'<label for="t_'+c.id+'">'+esc(c.name)+' <span class="muted">'+SEASON[c.season]+'</span></label><input class="inp" id="t_'+c.id+'" name="t_'+c.id+'" type="number" min="0" max="99" inputmode="numeric" value="'+target(c)+'">').join('')+'</div><div class="btnrow"><button class="btn p">Save targets</button></div></form>';
  h+='<h2>Add your own category</h2><form class="card" data-form="addCat"><label class="f">Name<input class="inp" name="name" required placeholder="e.g. Hockey gear, Leotards"></label><div class="two"><label class="f">Group<select class="inp" name="grp">'+GROUPS.map(g=>'<option>'+g+'</option>').join('')+'</select></label><label class="f">Sized by<select class="inp" name="sz"><option value="top">Top size</option><option value="bottom">Bottom size</option><option value="shoe">Shoe size</option><option value="free">No size</option></select></label></div><div class="two"><label class="f">Season<select class="inp" name="season">'+Object.entries(SEASON).map(e=>'<option value="'+e[0]+'">'+e[1]+'</option>').join('')+'</select></label><label class="f">How many<input class="inp" name="t" type="number" min="0" value="1"></label></div><div class="btnrow"><button class="btn">Add category</button></div></form>';
  if(S.customCats.length)h+='<div class="card">'+S.customCats.map(c=>'<div class="line"><div class="lbody"><b>'+esc(c.name)+'</b><span class="muted">'+esc(c.grp)+' · '+SZLABEL[c.sz]+' · '+SEASON[c.season]+'</span></div><button class="btn sm danger" data-act="delCat" data-id="'+c.id+'">Remove</button></div>').join('')+'</div>';
@@ -595,6 +603,7 @@ const ACT={
  bought(d){const it=S.items.find(i=>i.id===d.id);snap();const k=kidById(it.kidId);const now=k&&isNow(it)&&(sizePos(cat(it.cat).sz,it.size)===sizePos(cat(it.cat).sz,kidSize(k,cat(it.cat).sz))||cat(it.cat).sz==='free'||!it.size);it.status=now?'have':'stored';it.bought=new Date().toISOString();commit(now?'Bought — counted as in use':'Bought — saved for later',true)},
  addShort(d){const k=curKid(),c=cat(d.cat);const listed=qtyOf(S.items.filter(i=>i.kidId===k.id&&i.cat===c.id&&i.status==='need'&&isNow(i)));const q=target(c)-haveCount(k,c)-listed;if(q>0)addItem({kidId:k.id,cat:c.id,size:kidSize(k,c.sz),qty:q,status:'need'});commit('Added to '+k.name+'\'s list')},
  addAllShort(){const k=curKid();snap();let n=0;for(const c of shortCats(k)){const listed=qtyOf(S.items.filter(i=>i.kidId===k.id&&i.cat===c.id&&i.status==='need'&&isNow(i)));const q=target(c)-haveCount(k,c)-listed;if(q>0){addItem({kidId:k.id,cat:c.id,size:kidSize(k,c.sz),qty:q,status:'need'});n++}}commit(n?'Added '+n+' categories to the list':'Already on the list',!!n)},
+ setTheme(d){S.settings.theme=d.v;applyTheme();commit()},
  aheadMode(d){V.aheadMode=d.v;render()},
  stashBy(d){V.stashBy=d.v;render()},
  mapCell(d){const k=curKid(),c=cat(d.cat),col=+d.col,cv=cover(k,c,col);if(!cv)return;
@@ -724,7 +733,7 @@ document.addEventListener('change',e=>{
 $('#restoreFile').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
  try{const raw=JSON.parse(await file.text());const d=normalize(raw);if(!d||d.app&&d.app!==APP)throw 0;const ph=raw.photos&&typeof raw.photos==='object'?raw.photos:{};const np=Object.keys(ph).length;
-  askConfirm('Replace everything on this phone with this backup ('+d.kids.length+' kids, '+d.items.length+' item entries'+(np?', '+np+' photos':'')+')?','Replace',async()=>{for(const k in ph)if(okImg(ph[k]))await phPut(k,ph[k]);snap();S=d;V.kid=null;commit('Backup restored',true)});
+  askConfirm('Replace everything on this phone with this backup ('+d.kids.length+' kids, '+d.items.length+' item entries'+(np?', '+np+' photos':'')+')?','Replace',async()=>{for(const k in ph)if(okImg(ph[k]))await phPut(k,ph[k]);snap();S=d;V.kid=null;applyTheme();commit('Backup restored',true)});
  }catch(err){toast('That file is not a Kids Closet backup')}
 });
 for(const sel of ['#photoCam','#photoGal'])$(sel).addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const full=await shrink(f,1600,.8),thumb=await shrink(f,240,.7);pendPhoto={full,thumb};const b=$('#photoBox');if(b)b.innerHTML=photoBox(thumb)}catch(err){toast('Could not read that photo')}});
@@ -732,7 +741,7 @@ window.addEventListener('popstate',()=>{if(!$('#viewer').hidden){$('#viewer').hi
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
 
 (async()=>{
- await load();render();phCleanup();
+ await load();applyTheme();render();phCleanup();
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 })();
